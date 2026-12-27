@@ -9,32 +9,12 @@ import type { CSSProperties } from 'react';
 // big screens, where every full-screen layer costs the graphics chip.
 const STRIPS = 1;
 import { pianoStore } from '../piano/store';
+import SectionHeading from './SectionHeading';
 
 // The instrument is its own download. It is fetched when the browser is idle after the page loads (or on hover),
 // so opening the curtain rarely waits for the network.
 const loadInstrument = () => import('./PianoInstrument');
 const PianoInstrument = lazy(loadInstrument);
-
-// A small grand piano whose lid lifts when the curtain is open and closes when it is shut.
-function PianoIcon({ open }: { open: boolean }) {
-  return (
-    <svg viewBox="0 0 64 48" className={`pa-icon ${open ? 'pa-icon-open' : ''}`} aria-hidden="true">
-      <path className="pa-icon-body" d="M6 30 C6 18 18 14 30 16 C44 18 46 26 58 26 L58 34 L6 34 Z" />
-      <path className="pa-icon-lid" d="M6 29 L44 9" />
-      <line className="pa-icon-prop" x1="30" y1="25" x2="34" y2="16" />
-      <rect className="pa-icon-keys" x="8" y="34" width="48" height="6" rx="1" />
-      {[14, 20, 26, 32, 38, 44, 50].map((x) => (
-        <line key={x} className="pa-icon-key-line" x1={x} y1="34" x2={x} y2="40" />
-      ))}
-      <line className="pa-icon-leg" x1="12" y1="40" x2="12" y2="46" />
-      <line className="pa-icon-leg" x1="52" y1="40" x2="52" y2="46" />
-      <g className="pa-icon-notes">
-        <text x="46" y="12">♪</text>
-        <text x="54" y="18">♫</text>
-      </g>
-    </svg>
-  );
-}
 
 let openedAt = 0; // when the curtain was last opened, so the loader shows for a minimum time
 
@@ -107,25 +87,18 @@ export default function PianoRoom() {
 
   return (
     <section id="piano" aria-labelledby="piano-heading" className="py-8">
-      <div className="card pa-card p-5">
-        <span className="pa-seal pa-card-seal" aria-hidden="true">
-          <span className="pa-seal-grade">8</span>
-        </span>
-        <div className="pa-card-title">
-          <h2 id="piano-heading" className="text-2xl font-bold tracking-tight">Off the clock</h2>
-          <p className="mt-1 text-xs font-bold tracking-[0.14em] text-accent uppercase">Certificate</p>
-        </div>
-        <div className="pa-card-text">
+      <SectionHeading id="piano-heading" mark="keys" title="Off the clock" />
+      <div className="card mt-8 flex flex-wrap items-center gap-6 p-6">
+        <span className="grade" aria-hidden="true">8</span>
+        <div className="min-w-0 flex-1 basis-64">
           <p className="font-semibold text-ink">Grade 8 in Electronic Keyboard, Trinity Guildhall (Trinity College London)</p>
-          <p className="mt-0.5 text-sm text-muted">Earned while learning piano as a child. Open the stage to play an arranger keyboard.</p>
+          <p className="mt-1 text-sm text-muted">Earned while learning piano as a child. Open the stage to play an arranger keyboard.</p>
         </div>
         <button
           ref={trigger}
           type="button"
           aria-expanded={open}
           aria-controls="piano-stage"
-          aria-label={open ? 'Close the piano stage' : 'Open the curtain'}
-          title={open ? 'Close the piano stage' : 'Open the curtain'}
           onPointerEnter={() => {
             warmAudio();
             void loadInstrument();
@@ -141,11 +114,10 @@ export default function PianoRoom() {
             }
             pianoStore.set(!open);
           }}
-          className="pa-handle pa-card-button"
+          className="liquid pa-card-button w-full sm:w-auto"
         >
-          <PianoIcon open={open} />
-          <span className="pa-handle-text" aria-hidden="true">{open ? 'Close' : 'Play'}</span>
-          <span className="pa-handle-wide" aria-hidden="true">{open ? 'Close the piano' : 'Play the piano'}</span>
+          <span className="liquid-water" aria-hidden="true" />
+          <span className="liquid-label">{open ? 'Close the piano' : 'Play the piano'}</span>
         </button>
       </div>
 

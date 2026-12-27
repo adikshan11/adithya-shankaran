@@ -1,6 +1,6 @@
 # Adithya Shankaran
 
-Personal portfolio built with React, TypeScript, Vite and Tailwind CSS, prerendered to static HTML at build time. Self-hosted Inter font, a Liquid Glass navigation bar (SVG displacement in Chromium, frosted blur elsewhere) and a light/dark theme. No UI kit or backend.
+Personal portfolio built with React, TypeScript, Vite and Tailwind CSS, prerendered to static HTML at build time. Self-hosted Onest and Unbounded fonts, a Liquid Glass navigation bar (SVG displacement in Chromium, frosted blur elsewhere) and a light/dark theme. No UI kit or backend.
 
 ## Development
 

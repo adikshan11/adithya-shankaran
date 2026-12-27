@@ -1,30 +1,51 @@
+import { useRef } from 'react';
 import { metrics, principles } from '../content';
 import Rich from './Rich';
 import SectionHeading from './SectionHeading';
 
 export default function Principles() {
+  const rail = useRef<HTMLDivElement>(null);
+  const slider = useRef<HTMLInputElement>(null);
+  const room = () => rail.current!.scrollWidth - rail.current!.clientWidth;
+
   return (
     <section id="principles" aria-labelledby="principles-heading" className="py-8">
-      <SectionHeading id="principles-heading" step="02" title="How I build" />
+      <SectionHeading id="principles-heading" mark="mirror" title="How I build" />
       <p className="mt-3 text-muted">Six rules I work by, each with the work it came from.</p>
-      <dl className="card mt-6 grid grid-cols-2 overflow-hidden sm:grid-cols-4">
+      <dl className="metrics">
         {metrics.map((metric) => (
-          <div key={metric.value} className="border-line p-5 not-last:border-r max-sm:nth-2:border-r-0 max-sm:nth-[-n+2]:border-b">
+          <div key={metric.value}>
             <dt className="sr-only">{metric.label}</dt>
-            <dd className="text-3xl font-bold tracking-tight">{metric.value}</dd>
-            <dd className="mt-1 text-xs leading-snug text-muted">{metric.label}</dd>
+            <dd className="font-display text-[31px] font-semibold tracking-tight">{metric.value}</dd>
+            <dd className="mt-1 text-[13px] leading-snug text-muted">{metric.label}</dd>
           </div>
         ))}
       </dl>
-      <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div
+        ref={rail}
+        className="rail"
+        onScroll={() => {
+          slider.current!.value = String(room() ? Math.round((rail.current!.scrollLeft / room()) * 100) : 0);
+        }}
+      >
         {principles.map((principle) => (
-          <article key={principle.title} className="card p-5">
-            <p className="font-mono text-xs text-accent uppercase">{principle.kind}</p>
-            <h3 className="mt-1.5 font-semibold">{principle.title}</h3>
-            <p className="mt-2 text-sm leading-relaxed text-muted"><Rich text={principle.text} /></p>
+          <article key={principle.title} className="card p-6">
+            <h3 className="font-display text-base font-semibold">{principle.title}</h3>
+            <p className="mt-1 text-[13px] font-medium text-accent">{principle.kind}</p>
+            <p className="mt-3 text-sm leading-relaxed text-muted"><Rich text={principle.text} /></p>
           </article>
         ))}
       </div>
+      <input
+        ref={slider}
+        type="range"
+        className="slider"
+        min="0"
+        max="100"
+        defaultValue="0"
+        aria-label="Scroll the rules"
+        onChange={(event) => rail.current!.scrollTo({ left: (Number(event.target.value) / 100) * room(), behavior: 'instant' })}
+      />
     </section>
   );
 }

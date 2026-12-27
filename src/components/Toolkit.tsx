@@ -5,7 +5,7 @@ import SectionHeading from './SectionHeading';
 export default function Toolkit() {
   return (
     <section id="toolkit" aria-labelledby="toolkit-heading" className="py-8">
-      <SectionHeading id="toolkit-heading" step="04" title="Toolkit" />
+      <SectionHeading id="toolkit-heading" mark="tools" title="Toolkit" />
       <div className="mt-6 space-y-3">
         {toolkit.map((row, index) => (
           <div key={row.label} className={`marquee ${index % 2 ? 'marquee-reverse' : ''}`}>
