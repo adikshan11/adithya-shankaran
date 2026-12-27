@@ -26,7 +26,7 @@ export default function Projects() {
             {project.image && (
               <div className="laptop -mb-6 min-[900px]:flex-1 min-[900px]:self-end" aria-hidden="true">
                 <div className="laptop-screen">
-                  <img src={project.image.src} alt="" width="1440" height="900" loading="lazy" decoding="async" />
+                  <img src={project.image.src} srcSet={project.image.srcSet} sizes={project.image.srcSet ? '(min-width: 900px) 480px, calc(100vw - 90px)' : undefined} alt="" width="1440" height="900" loading="lazy" decoding="async" />
                 </div>
                               </div>
             )}

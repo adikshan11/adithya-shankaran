@@ -132,7 +132,7 @@ export type Project = {
   stack: string[];
   links: { label: string; href: string }[];
   note?: string;
-  image?: { src: string; alt: string };
+  image?: { src: string; alt: string; srcSet?: string };
 };
 
 export const projects: Project[] = [
@@ -147,7 +147,7 @@ export const projects: Project[] = [
       { label: 'Docs', href: 'https://adikshan11.github.io/imaarat-ai/' },
     ],
     note: 'Inspired by a Xebia capstone team project',
-    image: { src: '/projects/imaarat.webp', alt: 'imaarat.ai assessment result with risk score, decision, reasons and score breakdown' },
+    image: { src: '/projects/imaarat.webp', srcSet: '/projects/imaarat-720.webp 720w, /projects/imaarat-960.webp 960w, /projects/imaarat.webp 1440w', alt: 'imaarat.ai assessment result with risk score, decision, reasons and score breakdown' },
   },
   {
     name: 'NYC Taxi Lakehouse',

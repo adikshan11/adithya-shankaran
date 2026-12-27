@@ -11,22 +11,16 @@ const STRIPS = 1;
 import { pianoStore } from '../piano/store';
 import SectionHeading from './SectionHeading';
 
-// The instrument is its own download. It is fetched when the browser is idle after the page loads (or on hover),
-// so opening the curtain rarely waits for the network.
+// The instrument is its own download, fetched only once someone reaches for the Play button (pointer or focus), so a
+// visitor who never plays it never pays for it. The curtain's loader covers any wait on the first open.
 const loadInstrument = () => import('./PianoInstrument');
+const warmInstrument = () => void loadInstrument().then((module) => module.prefetchGrand());
 const PianoInstrument = lazy(loadInstrument);
 
 let openedAt = 0; // when the curtain was last opened, so the loader shows for a minimum time
 
 export default function PianoRoom() {
   const open = useSyncExternalStore(pianoStore.subscribe, pianoStore.get, () => false);
-
-  useEffect(() => {
-    const idle = (window as Window & { requestIdleCallback?: (callback: () => void) => number }).requestIdleCallback;
-    const warm = () => void loadInstrument().then((module) => module.prefetchGrand());
-    if (idle) idle(warm);
-    else setTimeout(warm, 2500);
-  }, []);
 
   // The stage pops out over the page: the page behind stops scrolling, focus moves into the stage, Escape closes it,
   // and focus returns to the button that opened it.
@@ -101,11 +95,11 @@ export default function PianoRoom() {
           aria-controls="piano-stage"
           onPointerEnter={() => {
             warmAudio();
-            void loadInstrument();
+            warmInstrument();
           }}
           onFocus={() => {
             warmAudio();
-            void loadInstrument();
+            warmInstrument();
           }}
           onClick={() => {
             if (!open) {
