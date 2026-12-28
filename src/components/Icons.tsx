@@ -1,4 +1,3 @@
-import { useId } from 'react';
 type IconProps = { className?: string };
 
 export function MailIcon({ className }: IconProps) {
@@ -42,17 +41,12 @@ export function LeetCodeIcon({ className }: IconProps) {
   );
 }
 
-// A chef's hat with a code mark cut out of it, drawn to read at icon size.
+// CodeChef's chef, kept to the hat and the moustache so it reads at icon size.
 export function CodeChefIcon({ className }: IconProps) {
-  const cut = useId();
   return (
     <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden="true">
-      <mask id={cut}>
-        <rect width="24" height="24" fill="#fff" />
-        <path d="M9.2 8.2 6.6 10.7 9.2 13.2M14.8 8.2 17.4 10.7 14.8 13.2M13.1 7.4 10.9 14" fill="none" stroke="#000" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-      </mask>
-      <path mask={`url(#${cut})`} d="M6.5 15.2C3.8 15 1.8 12.9 1.8 10.3 1.8 7.6 4 5.6 6.7 5.8 7.6 3.3 9.6 1.8 12 1.8S16.4 3.3 17.3 5.8C20 5.6 22.2 7.6 22.2 10.3 22.2 12.9 20.2 15 17.5 15.2V16H6.5Z" />
-      <path d="M6.5 17.4H17.5V21.2Q17.5 22.2 16.5 22.2H7.5Q6.5 22.2 6.5 21.2Z" />
+      <path d="M7.5 12.6C5.2 12.5 3.4 10.8 3.4 8.6 3.4 6.3 5.4 4.6 7.7 4.9 8.4 2.8 10.1 1.6 12 1.6S15.6 2.8 16.3 4.9C18.6 4.6 20.6 6.3 20.6 8.6 20.6 10.8 18.8 12.5 16.5 12.6V14.6H7.5Z" />
+      <path d="M12 18.3C13.2 16.7 15.7 16.4 17.1 17.9 18.2 19.1 19.8 19 21 17.6 21 20.6 18.6 22.4 15.9 22 14.2 21.8 12.8 21 12 19.9 11.2 21 9.8 21.8 8.1 22 5.4 22.4 3 20.6 3 17.6 4.2 19 5.8 19.1 6.9 17.9 8.3 16.4 10.8 16.7 12 18.3Z" />
     </svg>
   );
 }
