@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { OutIcon } from './Icons';
+import { AppleMusicIcon, LinkIcon, SpotifyIcon } from './Icons';
 import type { Track } from '../useNowPlaying';
 
 // "Blackest Eyes - 2017 Remaster" reads as "Blackest Eyes"
@@ -41,7 +41,21 @@ export default function SpotifyNote({ track, open, sounding, onToggle }: Props) 
   const state = sounding ? '30s preview' : track.playing ? 'Playing now' : 'Last played';
 
   return (
-    <>
+    <div className="spotify-box">
+      <div className="spotify-actions">
+        {track.store && (
+          <a href={track.store} target="_blank" rel="noreferrer" aria-label="Open in Apple Music" title="Apple Music"><AppleMusicIcon /></a>
+        )}
+        <button
+          type="button"
+          aria-label={copied === track.url ? 'Link copied' : 'Copy link'}
+          title="Copy link"
+          onClick={() => void navigator.clipboard.writeText(track.url).then(() => setCopied(track.url))}
+        >
+          <LinkIcon done={copied === track.url} />
+        </button>
+        <a href={track.url} target="_blank" rel="noreferrer" aria-label="Open in Spotify" title="Spotify"><SpotifyIcon /></a>
+      </div>
       <button type="button" className="spotify-note" onClick={onToggle} aria-expanded={open} aria-label={`${open ? 'Close' : 'Play'} ${title} by ${track.artist}`}>
         <span className="spotify-art">
           {track.image && <img src={track.image} alt="" width={56} height={56} />}
@@ -52,18 +66,7 @@ export default function SpotifyNote({ track, open, sounding, onToggle }: Props) 
           <span className="spotify-by">{state} · {track.artist}</span>
         </span>
       </button>
-      {open && (
-        <div className="spotify-panel">
-          {track.playing && <Progress track={track} />}
-          <div className="spotify-actions">
-            <a className="pill" href={track.url} target="_blank" rel="noreferrer">Open in Spotify <OutIcon /></a>
-            {track.store && <a className="pill" href={track.store} target="_blank" rel="noreferrer">Apple Music <OutIcon /></a>}
-            <button type="button" className="pill" onClick={() => void navigator.clipboard.writeText(track.url).then(() => setCopied(track.url))}>
-              {copied === track.url ? 'Copied' : 'Copy link'}
-            </button>
-          </div>
-        </div>
-      )}
-    </>
+      {open && track.playing && <Progress track={track} />}
+    </div>
   );
 }

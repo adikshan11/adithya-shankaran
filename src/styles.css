@@ -389,16 +389,20 @@
   .spotify-title { font-family: var(--font-display); font-size: 1rem; font-weight: 600; }
   .spotify-note:hover .spotify-title { color: var(--color-accent); }
   .spotify-by { font-size: 13px; color: var(--color-muted); }
-  @media (min-width: 900px) { .stave:has(.spotify-note) .stave-lines { mask-image: linear-gradient(90deg, transparent, #000 8%, #000 28%, transparent 36%, transparent 64%, #000 72%, #000 92%, transparent); } }
+  @media (min-width: 900px) { .stave:has(.spotify-box) .stave-lines { mask-image: linear-gradient(90deg, transparent, #000 8%, #000 28%, transparent 36%, transparent 64%, #000 72%, #000 92%, transparent); } }
   @media (max-width: 899px) { .stave > :not(.stave-lines) { grid-area: 2 / 1; margin-top: 0.75rem; } }
-  /* Opened: your place in the song as a line of water, and where to take it. */
-  .stave > .spotify-panel { grid-area: 2 / 1; display: grid; justify-items: center; gap: 0.75rem; width: min(100% - 2rem, 30rem); margin-top: 0.75rem; }
-  @media (max-width: 899px) { .stave > .spotify-panel { grid-area: 3 / 1; } }
+  /* The player: where to take the track in the top corner, then the track, then my place in it once opened. */
+  .spotify-box { position: relative; z-index: 1; display: grid; justify-items: center; gap: 0.5rem; width: min(100% - 2rem, 24rem); }
   .spotify-progress { display: flex; align-items: center; gap: 0.75rem; width: 100%; font-size: 13px; color: var(--color-muted); font-variant-numeric: tabular-nums; }
   .spotify-progress svg { flex: 1; min-width: 0; height: 10px; fill: none; stroke: var(--color-accent); stroke-width: 2; stroke-linecap: round; }
   .spotify-progress .is-rest { opacity: 0.25; }
-  .spotify-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
-  .spotify-actions .pill { gap: 0.375rem; padding-inline: 0.875rem; font-size: 0.875rem; }
+  .spotify-actions { justify-self: end; display: flex; color: var(--color-muted); }
+  .spotify-actions > * { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; cursor: pointer; transition: color 200ms, transform 200ms; }
+  .spotify-actions > *:hover { color: var(--color-accent); transform: translateY(-2px); }
+  .spotify-actions svg { width: 1.25rem; height: 1.25rem; }
+  /* the brands' own colours */
+  .spotify-actions [title='Spotify'] { color: #1db954; }
+  .spotify-actions [title='Apple Music'] { color: #fa2d48; }
   .stave-note { fill: var(--color-corona); stroke: var(--color-corona); stroke-width: 2; }
   .pipeline .store { font-family: var(--font-display); font-size: 25px; }
   .pipeline g { transition: opacity 300ms; }
