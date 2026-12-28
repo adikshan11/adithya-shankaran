@@ -1,5 +1,5 @@
-import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 import App from './App';
 import { readFileSync } from 'node:fs';
 import { PC_KEYS, detectChord } from './piano/arranger';
@@ -17,6 +17,22 @@ describe('portfolio', () => {
     for (const link of screen.getAllByRole('link', { name: 'Resume' })) {
       expect(link.getAttribute('href')).toContain('.pdf');
     }
+  });
+
+  it('runs the pipeline simulation to each outcome', () => {
+    vi.useFakeTimers();
+    render(<App />);
+    const outcomes = [
+      ['Healthy load', 'Loaded. Reports are up to date.'],
+      ['Bad data', 'Quality check failed. Nothing loaded.'],
+      ['Stuck job', 'Time limit hit. Job failed and alerted.'],
+    ];
+    for (const [button, result] of outcomes) {
+      fireEvent.click(screen.getByRole('button', { name: button }));
+      for (let i = 0; i < 5; i++) act(() => void vi.advanceTimersByTime(2000));
+      expect(screen.getByText(result)).toBeTruthy();
+    }
+    vi.useRealTimers();
   });
 
   it('opens the 61-key arranger from the piano word and switches sounds', async () => {

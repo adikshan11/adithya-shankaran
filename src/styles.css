@@ -232,9 +232,19 @@
     text-wrap: balance;
   }
 
-  .pipeline {
+  .lab {
     width: min(100%, 24rem);
     margin-inline: auto;
+  }
+
+  .lab-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin-top: 1rem; }
+  .lab-controls .pill { padding-inline: 0.75rem; font-size: 0.875rem; }
+  .lab-controls .pill[aria-pressed="true"] { border-color: var(--color-accent); background: var(--color-accent-soft); }
+  .lab-status { margin-top: 0.75rem; min-height: 1.5rem; text-align: center; font-size: 13px; color: var(--color-muted); }
+  .lab-status.is-failed { color: var(--color-corona); font-weight: 600; }
+
+  .pipeline {
+    width: 100%;
     overflow: visible;
     fill: none;
     stroke-linecap: round;
@@ -252,6 +262,14 @@
   .water { fill: var(--color-accent); opacity: 0.28; animation: wave 4s linear infinite; }
   .rim { stroke: var(--color-accent); stroke-width: 2.5; }
   .pipeline .store { font-family: var(--font-display); font-size: 25px; }
+  .pipeline g { transition: opacity 300ms; }
+  .pipeline .is-idle { opacity: 0.4; }
+  .pipeline .is-on .node, .pipeline .is-on .rim { stroke: var(--color-accent); stroke-width: 2.5; }
+  .pipeline .is-failed .node, .pipeline .is-failed .rim { stroke: var(--color-corona); stroke-width: 3.5; }
+  .pipe-flow.is-off { opacity: 0; }
+  .pipeline.is-stopped .pipe-flow { animation-play-state: paused; }
+  .limit { stroke: var(--color-accent); stroke-width: 3; stroke-dasharray: 100; animation: fill-limit 1.8s linear both; }
+  .limit.is-failed { stroke: var(--color-corona); }
 
   @media (min-width: 900px) {
     .hero {
@@ -259,7 +277,7 @@
       grid-template-rows: auto 1fr;
       column-gap: 3rem;
     }
-    .pipeline { grid-column: 2; grid-row: 1 / span 2; width: 100%; align-self: start; position: sticky; top: 8rem; }
+    .lab { grid-column: 2; grid-row: 1 / span 2; width: 100%; align-self: start; position: sticky; top: 6rem; }
     .hero-body { grid-column: 1; }
   }
 
@@ -411,6 +429,11 @@
   from { clip-path: circle(0 at var(--from-x) var(--from-y)); }
   to { clip-path: circle(150% at var(--from-x) var(--from-y)); }
 }
+@keyframes fill-limit {
+  from { stroke-dashoffset: 100; }
+  to { stroke-dashoffset: 0; }
+}
+
 @keyframes flow { from { stroke-dashoffset: 50; } to { stroke-dashoffset: 0; } }
 @keyframes wave { to { transform: translateX(-120px); } }
 @keyframes slosh { to { rotate: 360deg; } }
@@ -454,6 +477,7 @@
     transition: none !important;
   }
   .pipe-flow,
+  .limit,
   .water,
   .liquid-water,
   .eclipse-cut,
