@@ -3,12 +3,6 @@
   /* Stage and curtain */
   .pa-stage { position: relative; min-height: 22rem; padding-bottom: 16px; border-radius: 22px; overflow: hidden; }
   .pa-stage-wait { min-height: 22rem; }
-  /* The curtain and the keyboard's rise wait for "pa-go", added straight to them when the instrument is ready, so
-     starting the motion restyles only those elements. (Not the screen: React rewrites its class on every beat.) */
-  .pa-tear:not(.pa-go) .pa-strip,
-  .pa-tear:not(.pa-go) .pa-drape,
-  .pa-tear:not(.pa-go) .pa-tear-valance,
-  .pa-tear:not(.pa-go) { animation-play-state: paused; }
   .pa-tuning {
     position: absolute;
     left: 50%;
@@ -1559,6 +1553,11 @@
 .pa-tear .pa-drape-left { animation: pa-drape-gather-left 2.4s cubic-bezier(0.45, 0, 0.2, 1) 0.05s forwards; }
 .pa-tear .pa-drape-right { animation: pa-drape-gather-right 2.4s cubic-bezier(0.45, 0, 0.2, 1) 0.05s forwards; }
 .pa-tear .pa-tear-valance { animation: pa-valance-up 0.6s cubic-bezier(0.4, 0, 0.6, 1) 1.85s forwards; }
+/* The curtain waits for "pa-go", added straight to it when the instrument is ready, so starting the motion restyles
+   only that element. After the animations above, and unlayered like them: their shorthand would otherwise start them. */
+.pa-tear:not(.pa-go),
+.pa-tear:not(.pa-go) .pa-drape,
+.pa-tear:not(.pa-go) .pa-tear-valance { animation-play-state: paused; }
 /* Tempo Cat, alive: it breathes, blinks, and now and then flicks its tail, tilts its head, glances aside or stretches.
    (These rules are unlayered, so each mood's motion is restated here for the photo kitten.) */
 .pa-coach-pet { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }

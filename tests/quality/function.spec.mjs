@@ -170,3 +170,16 @@ test('keys across the whole large piano sound like the piano as soon as it opens
     await page.mouse.up();
   }
 });
+
+test('the curtain stays shut until the large piano is ready, then parts', async ({ page }) => {
+  await open(page, pages.home);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.locator('[aria-controls="piano-stage"]').click();
+  const covered = () => page.evaluate(() => [...document.querySelectorAll('.pa-drape')].reduce((sum, drape) => sum + drape.getBoundingClientRect().width, 0) / innerWidth);
+  await page.locator('.pa-tuning').waitFor();
+  await page.waitForTimeout(900);
+  expect(await page.locator('.pa-tear.pa-go').count()).toBe(0);
+  expect(await covered()).toBeGreaterThan(0.99);
+  await page.locator('.pa-tear.pa-go').waitFor({ state: 'attached' });
+  await expect.poll(covered).toBeLessThan(0.5);
+});
