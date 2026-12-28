@@ -256,7 +256,7 @@ function UpperStrip({ bed, fold }: { bed: { current: HTMLDivElement | null }; fo
         <span ref={windowSpan} className="pa-minimap-window" />
       </div>
       <label className="pa-zoom" title="How many white keys the upper keyboard shows">
-        <span className="pa-zoom-label">Keys</span>
+        <span className="pa-zoom-label">White keys</span>
         <input type="range" min={7} max={whiteKeys.length} step={1} value={zoom ?? shown} aria-label="Number of white keys shown on the upper keyboard" onChange={(event) => setZoom(Number(event.currentTarget.value))} />
         <b className="pa-zoom-count">{zoom ?? shown}</b>
       </label>
@@ -1622,7 +1622,7 @@ function PianoInstrument({ onReady }: { onReady?: () => void }) {
             <span ref={minimapWindow} className="pa-minimap-window" />
           </div>
           <label className="pa-zoom" title="How many white keys fit the screen">
-            <span className="pa-zoom-label">Keys</span>
+            <span className="pa-zoom-label">White keys</span>
             <input
               type="range"
               min={7}
