@@ -151,12 +151,18 @@ export default function Pipeline({ lab = false }: { lab?: boolean }) {
           )}
           {run && (
             <ol className="lab-log" aria-label="Event log">
-              {run.log.map((line, index) => <li key={`${run.id}-${index}`}>{line}</li>)}
+              {run.log.slice(0, done ? -1 : undefined).map((line, index) => <li key={`${run.id}-${index}`}>{line}</li>)}
             </ol>
           )}
         </div>
       ) : (
-        <p className="lab-open"><a className="pill" href="/lab">Open the lab</a></p>
+        <a className="lab-open" href="/floodgate" aria-label="Open the floodgate" title="Open the floodgate">
+          {/* a sluice gate half raised over water, filled like the BigQuery store */}
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path className="gate-water" d="M3 18c1.5-1.4 3-1.4 4.500 0s3 1.400 4.500 0 3-1.400 4.500 0 3 1.400 4.500 0V21H3z" />
+            <path d="M5 15V3M19 15V3M5 5h14M8 5v5.500c0 .8.700 1.500 1.500 1.500h5c.8 0 1.500-.7 1.500-1.500V5M3 18c1.500-1.4 3-1.4 4.500 0s3 1.400 4.500 0 3-1.400 4.500 0 3 1.400 4.500 0" />
+          </svg>
+        </a>
       )}
     </div>
   );

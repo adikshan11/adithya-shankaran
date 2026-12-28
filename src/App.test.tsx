@@ -19,9 +19,9 @@ describe('portfolio', () => {
     }
   });
 
-  it('asks for a decision in the lab and shows what each choice leads to', () => {
+  it('asks for a decision at the floodgate and shows what each choice leads to', () => {
     vi.useFakeTimers();
-    render(<App path="/lab" />);
+    render(<App path="/floodgate" />);
     const settle = () => { for (let i = 0; i < 6; i++) act(() => void vi.advanceTimersByTime(2000)); };
     const press = (name: string) => { fireEvent.click(screen.getByRole('button', { name })); settle(); };
     const status = () => document.querySelector('.lab-status')!.textContent;

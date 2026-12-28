@@ -15,7 +15,7 @@ export default function CasePage() {
       <h2>What I did</h2>
       <ol className="case-steps">
         {steps.map((step) => (
-          <li key={step.name} className="card p-5">
+          <li key={step.name}>
             <h3>{step.name}</h3>
             <p>{step.text}</p>
           </li>
@@ -29,7 +29,7 @@ export default function CasePage() {
         <div><dt>Framework tasks with their own limit</dt><dd>59</dd></div>
         <div><dt>E-commerce pipelines covered by those tasks</dt><dd>25</dd></div>
       </dl>
-      <p className="page-next"><a className="pill" href="/lab">Try it in the lab</a></p>
+      <p className="page-next"><a className="pill" href="/floodgate">Try it at the floodgate</a></p>
     </article>
   );
 }

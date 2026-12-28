@@ -17,8 +17,7 @@ export default function Navigation({ path }: { path: string }) {
           Adithya<span className="max-sm:sr-only"> Shankaran</span>
         </a>
         <div className="flex items-center gap-1 text-sm">
-          <a href="/lab" aria-current={path === '/lab' ? 'page' : undefined} className={`${link} ${current}`}>Lab</a>
-          <a href="/activity" aria-current={path === '/activity' ? 'page' : undefined} className={`${link} ${current}`}>Activity</a>
+          <a href="/floodgate" aria-current={path === '/floodgate' ? 'page' : undefined} className={`${link} ${current}`}>Floodgate</a>
           <a href={home ? '#principles' : '/#principles'} className={`${link} hidden md:block`}>How I build</a>
           <a href={home ? '#contact' : '/#contact'} className={`${link} hidden md:block`}>Let’s connect</a>
           <a href="/Adithya_Shankaran_Resume.pdf" className={`${link} hidden sm:block`}>Resume</a>

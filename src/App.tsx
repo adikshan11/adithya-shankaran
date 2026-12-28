@@ -1,6 +1,5 @@
 import Footer from './components/Footer';
 import Experience from './components/Experience';
-import ActivityTeaser from './components/ActivityTeaser';
 import AiUsage from './components/AiUsage';
 import Navigation from './components/Navigation';
 import PianoKeys from './components/PianoKeys';
@@ -26,7 +25,7 @@ export default function App({ path = '/' }: { path?: Route }) {
       </a>
       <Navigation path={path} />
       <main id="top" className="segment mx-auto max-w-[76rem] px-5 pt-28">
-        {path === '/lab' && <LabPage />}
+        {path === '/floodgate' && <LabPage />}
         {path === '/activity' && <AiUsage />}
         {path === '/case/stuck-jobs' && <CasePage />}
         {path === '/' && (
@@ -61,7 +60,6 @@ export default function App({ path = '/' }: { path?: Route }) {
         <Experience />
         <Principles />
         <Projects />
-        <ActivityTeaser />
         <Toolkit />
         <PianoRoom />
 
