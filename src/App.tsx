@@ -21,7 +21,7 @@ export default function App() {
         Skip to content
       </a>
       <Navigation />
-      <main id="top" className="segment mx-auto max-w-6xl px-5 pt-28">
+      <main id="top" className="segment mx-auto max-w-[76rem] px-5 pt-28">
         <section aria-labelledby="name-heading" className="hero">
           <div className="hero-title">
             <p className="text-base font-medium text-accent">{profile.role} at {profile.company}</p>
@@ -76,7 +76,7 @@ export default function App() {
           </ul>
         </section>
       </main>
-      <footer className="segment mx-auto flex max-w-6xl flex-wrap justify-between gap-2 border-t border-line px-5 py-8 text-[13px] text-muted">
+      <footer className="segment mx-auto flex max-w-[76rem] flex-wrap justify-between gap-2 border-t border-line px-5 py-8 text-[13px] text-muted">
         <span><Fresh text={() => `© ${new Date().getFullYear()} ${profile.name}`} /></span>
         <span>{profile.location}</span>
       </footer>

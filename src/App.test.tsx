@@ -35,12 +35,11 @@ describe('portfolio', () => {
     vi.useRealTimers();
   });
 
-  it('switches the Claude and Codex chart between views', () => {
+  it('filters the AI activity grid by tool', () => {
     render(<App />);
-    const chart = () => screen.getByRole('img', { name: /tokens for Claude and Codex/ });
-    const daily = chart().querySelectorAll('g').length;
-    fireEvent.click(screen.getByRole('button', { name: 'Weekly' }));
-    expect(chart().querySelectorAll('g').length).toBeLessThan(daily);
+    expect(screen.getByRole('img', { name: /^All tools: \d+ active days/ })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Codex' }));
+    expect(screen.getByRole('img', { name: /^Codex: \d+ active days/ })).toBeTruthy();
   });
 
   it('opens the 61-key arranger from the piano word and switches sounds', async () => {

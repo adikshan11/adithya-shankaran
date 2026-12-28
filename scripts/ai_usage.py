@@ -1,11 +1,13 @@
-"""Writes src/ai-usage.json: tokens per day for Claude Code and Codex on this computer, cache reads included.
-Only daily totals are kept: no prompts, file names or project names. Run: python3 -I scripts/ai_usage.py
+"""Writes src/ai-usage.json: daily activity of the AI coding tools on this computer.
+Claude Code and Codex count tokens (cache reads included). The others keep no usable token counts, so they count
+messages. Only daily totals are kept: no prompts, file names or project names. Run: python3 -I scripts/ai_usage.py
 Days already in the file are kept at their highest value, because old session logs get cleaned up."""
 import collections
 import datetime as dt
 import glob
 import json
 import os
+import sqlite3
 import subprocess
 
 IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
@@ -69,15 +71,80 @@ def codex():
     return totals
 
 
+def stamped(paths, fields, wanted=None):
+    """Messages per day from JSON-lines logs that carry a timestamp."""
+    totals = collections.Counter()
+    for path in paths:
+        for line in lines(path):
+            try:
+                record = json.loads(line)
+                stamp = next(record[name] for name in fields if record.get(name))
+                if wanted is None or record.get('type') == wanted:
+                    totals[day(stamp) if isinstance(stamp, str) else epoch(stamp)] += 1
+            except (ValueError, KeyError, TypeError, AttributeError, StopIteration):
+                continue
+    return totals
+
+
+def epoch(value):
+    return dt.datetime.fromtimestamp(value / 1000 if value > 1e11 else value, IST).date().isoformat()
+
+
+def rows(path, query):
+    if not os.path.exists(path):
+        return []
+    with sqlite3.connect('file:' + path.replace(' ', '%20') + '?mode=ro', uri=True) as store:
+        return store.execute(query).fetchall()
+
+
+def antigravity():
+    return stamped(glob.glob(HOME + '/.gemini/antigravity*/brain/*/.system_generated/logs/transcript.jsonl'),
+                   ('created_at',), 'USER_INPUT')
+
+
+def gemini():
+    return stamped(glob.glob(HOME + '/.gemini/tmp/*/chats/*.json*'), ('timestamp',), 'user')
+
+
+def grok():
+    return stamped(glob.glob(HOME + '/.grok/sessions/**/*.jsonl', recursive=True), ('timestamp', 'ts', 'created_at'))
+
+
+def copilot():
+    totals = stamped(glob.glob(HOME + '/.copilot/session-state/**/*.jsonl', recursive=True), ('timestamp',))
+    for (stamp,) in rows(HOME + '/.copilot/data.db', 'select created_at from sessions'):
+        totals[day(stamp)] += 1
+    return totals
+
+
+def cursor():
+    totals = collections.Counter()
+    store = HOME + '/Library/Application Support/Cursor/User/globalStorage/state.vscdb'
+    for (value,) in rows(store, "select value from cursorDiskKV where key like 'bubbleId:%'"):
+        try:
+            totals[day(json.loads(value)['createdAt'])] += 1
+        except (ValueError, KeyError, TypeError, AttributeError):
+            continue
+    return totals
+
+
+TOOLS = {'claude': claude, 'codex': codex, 'antigravity': antigravity, 'gemini': gemini, 'cursor': cursor,
+         'copilot': copilot, 'grok': grok}
+
 old = {}
 if os.path.exists(OUT):
     with open(OUT) as handle:
-        old = {name: (a, b) for name, a, b in json.load(handle)['days']}
-first, second = claude(), codex()
-days = [[name, max(first[name], old.get(name, (0, 0))[0]), max(second[name], old.get(name, (0, 0))[1])]
-        for name in sorted(set(first) | set(second) | set(old))]
-days = [entry for entry in days if entry[1] or entry[2]]
+        old = {name: counts for name, counts in json.load(handle)['days'] if isinstance(counts, dict)}
+days = {name: dict(counts) for name, counts in old.items()}
+for tool, read in TOOLS.items():
+    for name, value in read().items():
+        if value:
+            entry = days.setdefault(name, {})
+            entry[tool] = max(value, entry.get(tool, 0))
 with open(OUT, 'w') as handle:
-    json.dump({'updated': dt.datetime.now(IST).date().isoformat(), 'days': days}, handle, separators=(',', ':'))
+    json.dump({'updated': dt.datetime.now(IST).date().isoformat(), 'days': sorted(days.items())}, handle,
+              separators=(',', ':'))
     handle.write('\n')
-print('days', len(days), 'claude', sum(d[1] for d in days), 'codex', sum(d[2] for d in days))
+for tool in TOOLS:
+    found = sorted(name for name, counts in days.items() if tool in counts)
+    print(tool, len(found), found[:1], found[-1:], sum(days[name][tool] for name in found))
