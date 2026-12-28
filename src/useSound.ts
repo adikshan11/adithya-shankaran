@@ -5,7 +5,7 @@ import { onStave, strongestNote } from './pitch';
 const BANDS = [[41, 120], [17, 40], [7, 16], [3, 6], [1, 2]];
 
 const SPEED = 90; // px a second the notes travel, right to left
-const GAP = 170; // ms at least between two notes
+const GAP = 750; // ms at least between two notes, about 70px of air
 
 const shape = (tag: string, attributes: Record<string, string | number>) => {
   const element = document.createElementNS('http://www.w3.org/2000/svg', tag);
@@ -86,7 +86,7 @@ export function useSound(url: string | undefined, stave: RefObject<HTMLDivElemen
         for (let i = 0; i < decibels.length; i++) loudness[i] = 10 ** (decibels[i] / 20);
         const midi = strongestNote(loudness, context.sampleRate / ear.fftSize);
         // a held note is written once, and again only after a while
-        if (midi !== null && sheet && (midi !== lastMidi || now - last > 900)) {
+        if (midi !== null && sheet && (midi !== lastMidi || now - last > 2200)) {
           const note = { ...noteShape(midi), born: now };
           sheet.append(note.group);
           written.push(note);
