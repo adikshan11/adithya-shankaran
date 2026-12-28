@@ -1,8 +1,7 @@
 import { type RefObject, useEffect, useRef, useState } from 'react';
 
-// which slice of the spectrum drives each stave line, top line first: air at the top, bass at the bottom
-const BANDS = [[31, 80], [15, 30], [7, 14], [3, 6], [1, 2]];
-const GAIN = [1.9, 1.45, 1.2, 1.05, 1];
+// which slice of the spectrum drives each stave line, top line first: highs at the top, bass at the bottom
+const BANDS = [[41, 120], [17, 40], [7, 16], [3, 6], [1, 2]];
 
 /* Plays a preview and moves the stave with what is really in the sound: each line follows one band of it. */
 export function useSound(url: string | undefined, stave: RefObject<HTMLDivElement | null>) {
@@ -18,7 +17,7 @@ export function useSound(url: string | undefined, stave: RefObject<HTMLDivElemen
     audio.src = url;
     const context = new AudioContext();
     const analyser = context.createAnalyser();
-    analyser.fftSize = 256;
+    analyser.fftSize = 512;
     analyser.smoothingTimeConstant = 0.75;
     context.createMediaElementSource(audio).connect(analyser).connect(context.destination);
 
@@ -26,12 +25,16 @@ export function useSound(url: string | undefined, stave: RefObject<HTMLDivElemen
     const riders = [...(stave.current?.querySelectorAll<SVGGElement>('.note-ride') ?? [])];
     const spectrum = new Uint8Array(analyser.frequencyBinCount);
     let frame = 0;
+    // each band is measured against its own recent loudest, so quiet highs move their line as much as the bass does
+    const peaks = BANDS.map(() => 40);
     const draw = () => {
       analyser.getByteFrequencyData(spectrum);
       const levels = BANDS.map(([from, to], i) => {
         let sum = 0;
         for (let bin = from; bin <= to; bin++) sum += spectrum[bin];
-        return Math.min(1, (sum / (to - from + 1) / 255) * GAIN[i]) ** 2;
+        const loud = sum / (to - from + 1);
+        peaks[i] = Math.max(loud, peaks[i] * 0.995, 40);
+        return (loud / peaks[i]) ** 3;
       });
       const swell = levels.map((level) => 0.3 + level * 2);
       lines.forEach((line, i) => {

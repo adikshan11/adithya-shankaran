@@ -84,12 +84,9 @@ export default function PianoRoom() {
     <section id="piano" aria-labelledby="piano-heading" className="py-8">
       <SectionHeading id="piano-heading" mark="keys" title="Off the clock" />
       <Stave />
-      <div className="card mt-4 flex flex-wrap items-center gap-6 p-6">
-        <span className="grade" aria-hidden="true">8</span>
-        <div className="min-w-0 flex-1 basis-44">
-          <p className="font-semibold text-ink">Rock and western classical musician</p>
-          <p className="mt-1 text-sm text-muted">Grade 8 in Electronic Keyboard, Trinity Guildhall (Trinity College London), earned while learning piano as a child.</p>
-        </div>
+      <div className="music">
+        <p className="music-title">Rock and western classical musician</p>
+        <p className="music-sub">Keyboard Grade 8 · Trinity College London</p>
         <button
           ref={trigger}
           type="button"
@@ -110,10 +107,15 @@ export default function PianoRoom() {
             }
             pianoStore.set(!open);
           }}
-          className="liquid pa-card-button w-full sm:w-auto"
+          className="keys-button"
+          aria-label={open ? 'Close the piano' : 'Play the piano'}
+          title={open ? 'Close the piano' : 'Play the piano'}
         >
-          <span className="liquid-water" aria-hidden="true" />
-          <span className="liquid-label">{open ? 'Close the piano' : 'Play the piano'}</span>
+          {/* one octave: tap it and the whole instrument opens */}
+          <svg viewBox="0 0 140 56" aria-hidden="true">
+            {Array.from({ length: 7 }, (_, i) => <rect key={i} className="key-white" x={i * 20 + 1} y="1" width="18" height="54" rx="5" style={{ '--i': i } as CSSProperties} />)}
+            {[1, 2, 4, 5, 6].map((i) => <rect key={i} className="key-black" x={i * 20 - 6} y="0" width="12" height="33" rx="3" />)}
+          </svg>
         </button>
       </div>
 

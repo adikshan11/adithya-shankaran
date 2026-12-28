@@ -478,23 +478,17 @@
   [data-theme="dark"] .eclipse[data-turned] .eclipse-cut { animation-name: to-moon; }
   [data-theme="dark"] .eclipse[data-turned] .eclipse-corona { animation: totality 900ms ease both; }
 
-  /* The keyboard grade, as a superellipse badge. */
-  .grade {
-    display: grid;
-    place-items: center;
-    width: 4rem;
-    height: 4rem;
-    border-radius: 1.25rem;
-    border: 2px solid var(--color-corona);
-    color: var(--color-corona);
-    font-family: var(--font-display);
-    font-size: 1.9375rem;
-    font-weight: 600;
-    corner-shape: squircle;
-  }
-  @supports (corner-shape: squircle) {
-    .grade { border-radius: 1.75rem; }
-  }
+  /* One centred line under the stave, and an octave that opens the piano. */
+  .music { display: grid; justify-items: center; gap: 0.25rem; margin-top: 0.5rem; text-align: center; }
+  .music-title { font-family: var(--font-display); font-size: clamp(1.1rem, 3vw, 1.4rem); font-weight: 600; text-wrap: balance; }
+  .music-sub { font-size: 0.875rem; color: var(--color-muted); }
+  .keys-button { margin-top: 1rem; padding: 0.25rem; cursor: pointer; transition: transform 200ms; }
+  .keys-button:hover { transform: translateY(-3px); }
+  .keys-button svg { width: 11rem; height: auto; }
+  .key-white { fill: color-mix(in srgb, var(--color-ink) 8%, var(--color-paper)); stroke: var(--color-accent); stroke-width: 1.5; transition: fill 200ms calc(var(--i) * 55ms); }
+  .key-black { fill: var(--color-accent); }
+  /* the keys light one after another, like a run up the octave */
+  .keys-button:hover .key-white, .keys-button:focus-visible .key-white, .keys-button[aria-expanded='true'] .key-white { fill: var(--color-corona); }
 
   .heading {
     display: flex;
