@@ -604,8 +604,10 @@
     padding: 0.5rem 2px 1rem;
     overflow-x: auto;
     scroll-snap-type: x proximity;
+    scroll-padding-inline: 2px; /* the padding above, so the first card rests at the very start */
     scrollbar-width: none;
   }
+  .rail[data-free] { scroll-snap-type: none; }
   .rail::-webkit-scrollbar { display: none; }
   .rail > * { scroll-snap-align: start; }
 

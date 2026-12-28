@@ -181,5 +181,32 @@ test('the curtain stays shut until the large piano is ready, then parts', async 
   expect(await page.locator('.pa-tear.pa-go').count()).toBe(0);
   expect(await covered()).toBeGreaterThan(0.99);
   await page.locator('.pa-tear.pa-go').waitFor({ state: 'attached' });
-  await expect.poll(covered).toBeLessThan(0.5);
+  // the parting itself takes 2.4s, and far longer on a machine busy with the other checks
+  await expect.poll(covered, { timeout: 20_000 }).toBeLessThan(0.5);
+});
+
+test('the rules slider rests at the start and follows the drag', async ({ page }) => {
+  for (const width of [1440, 390]) {
+    await open(page, pages.home, { width });
+    const slider = page.locator('.slider');
+    await slider.scrollIntoViewIfNeeded();
+    await expect.poll(() => page.locator('.rail').evaluate((rail) => rail.scrollLeft)).toBe(0);
+    const box = await slider.boundingBox();
+    const at = (share) => box.x + 28 + (box.width - 56) * share; // the thumb is 56px wide
+    await page.mouse.move(at(0), box.y + box.height / 2);
+    await page.mouse.down();
+    // every few pixels of the thumb moves the cards, not only every hundredth of the way
+    await page.mouse.move(at(0.503), box.y + box.height / 2);
+    expect(Number(await slider.inputValue()) % 1, 'slider moves in fine steps').not.toBe(0);
+    await page.mouse.move(at(0), box.y + box.height / 2);
+    for (let step = 1; step <= 10; step++) {
+      await page.mouse.move(at(step / 10), box.y + box.height / 2);
+      await page.waitForTimeout(80);
+      expect(Math.abs((await slider.inputValue()) - step * 10), `thumb at ${step * 10}%, ${width}px`).toBeLessThanOrEqual(3);
+    }
+    await page.mouse.up();
+    const before = await page.locator('.rail').evaluate((rail) => rail.scrollLeft);
+    await slider.press('ArrowLeft');
+    await expect.poll(() => page.locator('.rail').evaluate((rail) => rail.scrollLeft)).toBeLessThan(before - 50);
+  }
 });

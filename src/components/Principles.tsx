@@ -7,6 +7,9 @@ export default function Principles() {
   const rail = useRef<HTMLDivElement>(null);
   const slider = useRef<HTMLInputElement>(null);
   const room = () => rail.current!.scrollWidth - rail.current!.clientWidth;
+  // Cards snap into place when swiped or wheeled. While the slider drives, they must not: snapping pulls the thumb
+  // away from the pointer.
+  const snap = (on: boolean) => () => void rail.current!.toggleAttribute('data-free', !on);
 
   return (
     <section id="principles" aria-labelledby="principles-heading" className="py-8">
@@ -27,8 +30,12 @@ export default function Principles() {
         role="group"
         aria-label="How I build"
         tabIndex={0}
+        onPointerDown={snap(true)}
+        onWheel={snap(true)}
+        onKeyDown={snap(true)}
         onScroll={() => {
-          slider.current!.value = String(room() ? Math.round((rail.current!.scrollLeft / room()) * 100) : 0);
+          // while the slider drives, it leads: writing the rounded scroll position back would nudge the thumb
+          if (!rail.current!.hasAttribute('data-free')) slider.current!.value = String(room() ? (rail.current!.scrollLeft / room()) * 100 : 0);
         }}
       >
         {principles.map((principle) => (
@@ -45,8 +52,19 @@ export default function Principles() {
         className="slider"
         min="0"
         max="100"
+        step="any"
         defaultValue="0"
         aria-label="Scroll the rules"
+        onPointerDown={snap(false)}
+        onKeyDown={(event) => {
+          // "any" steps make the arrow keys crawl, so they move a card's worth
+          const way = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[event.key];
+          if (!way) return;
+          event.preventDefault();
+          snap(false)();
+          event.currentTarget.value = String(Number(event.currentTarget.value) + way * 10);
+          rail.current!.scrollTo({ left: (Number(event.currentTarget.value) / 100) * room(), behavior: 'instant' });
+        }}
         onChange={(event) => rail.current!.scrollTo({ left: (Number(event.target.value) / 100) * room(), behavior: 'instant' })}
       />
     </section>
