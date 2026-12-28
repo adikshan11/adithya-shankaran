@@ -356,8 +356,9 @@
   .resume-open { display: inline-flex; align-items: center; gap: 0.375rem; margin-top: 0.5rem; font-weight: 600; color: var(--color-accent); }
   /* Phones: the résumé button follows the first paragraph, so it is on the first screen. */
   @media (max-width: 899px) { .hero-body { display: flex; flex-direction: column; } .hero-body > p:not(:first-child) { order: 1; } .hero-body > dl { order: 2; } }
-  .points-more { display: none; justify-self: start; margin-top: 0.5rem; font-size: 0.875rem; }
-  @media (max-width: 899px) { .points:not(.is-open) li:nth-child(n+4) { display: none; } .points-more { display: inline-flex; } }
+  /* .pill comes later and sets its own display, so these name both classes */
+  .pill.points-more { display: none; justify-self: start; margin-top: 0.5rem; font-size: 0.875rem; }
+  @media (max-width: 899px) { .points:not(.is-open) li:nth-child(n+4) { display: none; } .pill.points-more { display: inline-flex; } }
   .water { fill: var(--color-accent); opacity: 0.28; animation: wave 4s linear infinite; }
   .rim { stroke: var(--color-accent); stroke-width: 2.5; }
   .ripple { fill: none; stroke: var(--color-accent); stroke-width: 2; transform-box: fill-box; transform-origin: center; animation: ripple 2.4s ease-out infinite; }
