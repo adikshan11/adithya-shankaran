@@ -259,6 +259,20 @@
   .pipe-flow { stroke: var(--color-accent); stroke-width: 4; stroke-dasharray: 7 18; animation: flow 2.4s linear infinite; }
   .source:hover .pipe-flow { stroke: var(--color-corona); stroke-width: 6; }
   .source:hover .node { stroke: var(--color-corona); }
+  .usage-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; margin-top: 2rem; text-align: center; }
+  .usage-stats dt { font-size: 13px; color: var(--color-muted); }
+  .usage-stats dd { margin-top: 0.25rem; font-family: var(--font-display); font-size: clamp(1.25rem, 6vw, 1.9375rem); font-weight: 600; }
+  .usage-legend { display: flex; gap: 1rem; font-size: 13px; }
+  .usage-legend span::before { content: ''; display: inline-block; width: 0.5rem; height: 1rem; margin-right: 0.375rem; vertical-align: -0.2rem; border-radius: 999px; background: var(--color-corona); }
+  .usage-legend .is-codex::before { background: var(--color-accent); }
+  .usage-views { display: flex; gap: 0.5rem; }
+  .usage-views .pill { padding-inline: 0.875rem; font-size: 0.875rem; }
+  .usage-views .pill[aria-pressed="true"] { border-color: var(--color-accent); background: var(--color-accent-soft); }
+  .usage-chart { display: block; width: 100%; margin-top: 1.5rem; }
+  .usage-chart .hit { fill: transparent; }
+  .usage-chart g:hover .hit { fill: var(--color-accent-soft); }
+  .usage-chart .is-claude { fill: var(--color-corona); transform-origin: 0 150px; animation: rise 600ms cubic-bezier(0.3, 0.7, 0.2, 1) both; }
+  .usage-chart .is-codex { fill: var(--color-accent); transform-origin: 0 154px; animation: rise 600ms cubic-bezier(0.3, 0.7, 0.2, 1) both; }
   .water { fill: var(--color-accent); opacity: 0.28; animation: wave 4s linear infinite; }
   .rim { stroke: var(--color-accent); stroke-width: 2.5; }
   .pipeline .store { font-family: var(--font-display); font-size: 25px; }
@@ -429,6 +443,10 @@
   from { clip-path: circle(0 at var(--from-x) var(--from-y)); }
   to { clip-path: circle(150% at var(--from-x) var(--from-y)); }
 }
+@keyframes rise {
+  from { transform: scaleY(0); }
+}
+
 @keyframes fill-limit {
   from { stroke-dashoffset: 100; }
   to { stroke-dashoffset: 0; }
@@ -478,6 +496,7 @@
   }
   .pipe-flow,
   .limit,
+  .usage-chart rect,
   .water,
   .liquid-water,
   .eclipse-cut,

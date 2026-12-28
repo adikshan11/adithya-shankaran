@@ -1,5 +1,6 @@
 import Fresh from './components/Fresh';
 import Experience from './components/Experience';
+import AiUsage from './components/AiUsage';
 import Navigation from './components/Navigation';
 import PianoKeys from './components/PianoKeys';
 import PianoRoom from './components/PianoRoom';
@@ -51,6 +52,7 @@ export default function App() {
         <Experience />
         <Principles />
         <Projects />
+        <AiUsage />
         <Toolkit />
         <PianoRoom />
 

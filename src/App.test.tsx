@@ -35,6 +35,14 @@ describe('portfolio', () => {
     vi.useRealTimers();
   });
 
+  it('switches the Claude and Codex chart between views', () => {
+    render(<App />);
+    const chart = () => screen.getByRole('img', { name: /tokens for Claude and Codex/ });
+    const daily = chart().querySelectorAll('g').length;
+    fireEvent.click(screen.getByRole('button', { name: 'Weekly' }));
+    expect(chart().querySelectorAll('g').length).toBeLessThan(daily);
+  });
+
   it('opens the 61-key arranger from the piano word and switches sounds', async () => {
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: 'piano' }));
