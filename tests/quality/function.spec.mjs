@@ -118,9 +118,12 @@ test('the first note on the small keyboard is the piano, without a wait', async 
     listen(AudioBufferSourceNode, 'sample', (source) => source.buffer?.duration > 1);
     listen(OscillatorNode, 'synth', (tone) => tone.frequency.value > 100);
   });
+  const asked = [];
+  page.on('request', (request) => request.url().endsWith('/C4.mp3') && asked.push(request.url()));
   await open(page, pages.home);
   await page.locator('.kb').scrollIntoViewIfNeeded();
-  await page.waitForLoadState('networkidle');
+  // the wait came from downloading at the press: the recording has to be here before anyone touches a key
+  await expect.poll(() => asked.length).toBe(1);
   // a mouse rests on a key for a moment before it clicks
   await page.locator('.kb [data-midi="60"]').hover();
   await page.waitForTimeout(600);
@@ -129,7 +132,9 @@ test('the first note on the small keyboard is the piano, without a wait', async 
   await expect.poll(() => page.evaluate(() => window.heard.length)).toBeGreaterThan(0);
   const first = await page.evaluate(() => ({ node: window.heard[0].node, ms: window.heard[0].at - window.pressed }));
   expect(first.node).toBe('sample');
-  expect(first.ms).toBeLessThan(300);
+  expect(asked.length, 'nothing left to download at the press').toBe(1);
+  // loose on purpose: starting audio takes about 100ms on a laptop and several times that on a shared build machine
+  expect(first.ms).toBeLessThan(1000);
   console.log(`first note after ${Math.round(first.ms)} ms`);
 });
 

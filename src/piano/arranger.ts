@@ -89,6 +89,7 @@ const BANKS: Record<string, Bank> = {
 // Download the grand piano's notes nearest middle C into the browser cache before the piano is opened, so opening it
 // only has to decode them. No AudioContext is needed for this.
 const fetched = new Map<string, Promise<ArrayBuffer>>(); // downloaded ahead, waiting to be decoded
+const used = new Set<string>(); // already taken by an engine, so not worth asking for ahead of time again
 const download = (url: string) => fetch(url).then((response) => response.arrayBuffer());
 
 // A recording reaches seven semitones either way, so these five (F♯2 to F♯6) make every key of the 61 sound like
@@ -102,7 +103,7 @@ export function prefetchGrand(count?: number) {
     : salamanderFiles.filter(([, midi]) => SPREAD.includes(midi));
   for (const [file] of wanted) {
     const url = `/samples/salamander/${file}.mp3`;
-    if (fetched.has(url)) continue;
+    if (fetched.has(url) || used.has(url)) continue;
     const bytes = download(url);
     fetched.set(url, bytes);
     bytes.catch(() => fetched.delete(url));
@@ -670,6 +671,7 @@ export class Arranger {
           const url = `${bank.path}${file}.mp3`;
           const bytes = fetched.get(url) ?? download(url);
           fetched.delete(url); // decoding takes the bytes, so they are used once
+          used.add(url);
           const buffer = await ctx.decodeAudioData(await bytes);
           buffers.set(midi, buffer);
           if (!this.loudness.has(bankId)) this.loudness.set(bankId, loudnessGain(buffer));
