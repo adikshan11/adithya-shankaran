@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { AppleMusicIcon, LinkIcon, SpotifyIcon } from './Icons';
+import { AppleMusicIcon, SpotifyIcon } from './Icons';
 import type { Track } from '../useNowPlaying';
 
 // "Blackest Eyes - 2017 Remaster" reads as "Blackest Eyes"
@@ -35,7 +35,6 @@ type Props = { track: Track | null; open: boolean; sounding: boolean; onToggle: 
 
 /* The track on my Spotify, riding the stave. A click plays its preview here and shows where else to hear it. */
 export default function SpotifyNote({ track, open, sounding, onToggle }: Props) {
-  const [copied, setCopied] = useState('');
   if (!track) return null;
   const title = track.title.replace(REMASTER, '');
   const state = sounding ? '30s preview' : track.playing ? 'Playing now' : 'Last played';
@@ -46,14 +45,6 @@ export default function SpotifyNote({ track, open, sounding, onToggle }: Props) 
         {track.store && (
           <a href={track.store} target="_blank" rel="noreferrer" aria-label="Open in Apple Music" title="Apple Music"><AppleMusicIcon /></a>
         )}
-        <button
-          type="button"
-          aria-label={copied === track.url ? 'Link copied' : 'Copy link'}
-          title="Copy link"
-          onClick={() => void navigator.clipboard.writeText(track.url).then(() => setCopied(track.url))}
-        >
-          <LinkIcon done={copied === track.url} />
-        </button>
         <a href={track.url} target="_blank" rel="noreferrer" aria-label="Open in Spotify" title="Spotify"><SpotifyIcon /></a>
       </div>
       <button type="button" className="spotify-note" onClick={onToggle} aria-expanded={open} aria-label={`${open ? 'Close' : 'Play'} ${title} by ${track.artist}`}>

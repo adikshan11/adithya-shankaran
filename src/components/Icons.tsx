@@ -124,11 +124,3 @@ export function AppleMusicIcon() {
     </svg>
   );
 }
-
-export function LinkIcon({ done }: { done: boolean }) {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className="line-icon">
-      <path d={done ? 'm5 13 4.500 4.500L19 7' : 'M10 14a4 4 0 0 0 6 .400l3-3a4 4 0 0 0-5.700-5.700l-1.500 1.500M14 10a4 4 0 0 0-6-.400l-3 3a4 4 0 0 0 5.700 5.700l1.500-1.500'} />
-    </svg>
-  );
-}
