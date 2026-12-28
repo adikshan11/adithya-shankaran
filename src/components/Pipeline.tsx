@@ -1,11 +1,10 @@
 import { GateIcon } from './Icons';
-import { useEffect, useState } from 'react';
 
 /* The work in one picture: order, shop and support systems flow through Dataproc, a quality check and BigQuery into
-   reports. A visitor can run it: a healthy load, bad data stopped at the check, or a job that hits its time limit. */
+   reports. On the home page it just runs; the Floodgate page drives it through its five stages. */
 const sources = ['OMS', 'Hybris', 'Shopify', 'Zendesk'];
 const centre = (i: number) => 50 + i * 100;
-const feed = (i: number) => `M${centre(i)} 46C${centre(i)} 122 200 92 200 170`;
+const feed = (i: number) => `M${centre(i)} 46C${centre(i)} 110 200 106 200 170`;
 const toCheck = 'M200 208V240';
 const toStore = 'M200 278V322';
 const toReports = 'M200 460V506';
@@ -13,157 +12,103 @@ const toReports = 'M200 460V506';
 const vessel = 'M200 322C300 322 320 332 320 391S300 460 200 460 80 450 80 391 100 322 200 322Z';
 const wave = 'M0 378q30-14 60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0V480H0Z';
 
-/* Steps: 1 extract, 2 process, 3 check, 4 load. A failing run stops at its own step and asks what to do. */
-const scenarios = {
-  healthy: { label: 'Healthy load', stops: 4, result: 'Loaded. Reports are up to date.' },
-  bad: {
-    label: 'Bad data',
-    stops: 3,
-    result: 'Quality check failed. Nothing loaded yet.',
-    choices: [
-      { label: 'Hold and fix', good: true, result: 'Bad rows fixed, then loaded. Reports are correct.' },
-      { label: 'Load anyway', good: false, result: 'Bad rows are now in the reports.' },
-    ],
-  },
-  stuck: {
-    label: 'Stuck job',
-    stops: 2,
-    result: 'The job is still running.',
-    choices: [
-      { label: 'Fail it at its limit', good: true, result: 'Failed, alerted and re-run. Reports are up to date.' },
-      { label: 'Leave it running', good: false, result: 'Stopped at 4 hours but shown as success. Reports are stale.' },
-    ],
-  },
-} as const;
-type Scenario = keyof typeof scenarios;
-const running = ['Extracting', 'Processing', 'Checking quality', 'Loading'];
-const STEP_MS = 900;
-
-function Pipe({ d, on = true, delay = 0 }: { d: string; on?: boolean; delay?: number }) {
+function Pipe({ d, on = true, delay = 0, bare = false }: { d: string; on?: boolean; delay?: number; bare?: boolean }) {
   return (
     <>
-      <path className="pipe" d={d} />
+      {!bare && <path className="pipe" d={d} />}
       <path className={on ? 'pipe-flow' : 'pipe-flow is-off'} d={d} pathLength={100} style={{ animationDelay: `${delay}s` }} />
     </>
   );
 }
 
-function Node({ x, y, width, label, state = '' }: { x: number; y: number; width: number; label: string; state?: string }) {
+export type Stage = 'done' | 'running' | 'warning' | 'failed' | 'waiting';
+const look = { done: 'is-on', running: 'is-on', warning: 'is-warning', failed: 'is-failed', waiting: 'is-idle' };
+
+const marks = {
+  done: 'M-4.5 .5l3 3 6-6.5',
+  failed: 'M-4 -4l8 8M4 -4l-8 8',
+  warning: 'M0 -5v5.5M0 4.5v.01',
+  running: '',
+};
+
+/* How a stage went, told by shape as well as colour. */
+function Badge({ x, y, stage }: { x: number; y: number; stage?: Stage }) {
+  if (!stage || stage === 'waiting') return null;
   return (
-    <g className={state}>
-      <rect className="node" x={x - width / 2} y={y} width={width} height="38" rx="19" />
-      <text x={x} y={y + 25}>{label}</text>
+    <g className={`badge is-${stage}`} transform={`translate(${x} ${y})`}>
+      {stage === 'warning' ? <path className="badge-back" d="M0 -13 14 10H-14Z" /> : <circle className="badge-back" r="11" />}
+      {stage === 'running' ? <circle className="badge-dot" r="4" /> : <path d={marks[stage]} />}
     </g>
   );
 }
 
-type Run = { scenario: Scenario; step: number; id: number; choice?: number; log: string[] };
+type NodeProps = { x: number; y: number; width: number; label: string; state?: string; stage?: Stage; note?: string; limit?: string };
 
-export default function Pipeline({ lab = false }: { lab?: boolean }) {
-  const [run, setRun] = useState<Run | null>(null);
-  const info = run && scenarios[run.scenario];
-  const choice = info && 'choices' in info && run.choice !== undefined ? info.choices[run.choice] : null;
-  // A good fix carries the run through to the reports; loading bad rows does too, but leaves them marked.
-  const stops = !run ? 4 : choice && (choice.good || run.scenario === 'bad') ? 4 : scenarios[run.scenario].stops;
-  const done = run !== null && run.step > stops;
-
-  useEffect(() => {
-    if (!run || done) return;
-    const timer = setTimeout(() => {
-      const next = run.step + 1;
-      const line = next > stops ? (choice ? choice.result : scenarios[run.scenario].result) : running[next - 1];
-      setRun({ ...run, step: next, log: [...run.log, line] });
-    }, run.scenario === 'stuck' && run.step === 2 && !choice ? STEP_MS * 2 : STEP_MS);
-    return () => clearTimeout(timer);
-  }, [run, done, stops, choice]);
-
-  const calm = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  const start = (scenario: Scenario) => {
-    const last = scenarios[scenario].stops;
-    const skipped = calm() ? [...running.slice(0, last), scenarios[scenario].result] : [running[0]];
-    setRun({ scenario, step: calm() ? last + 1 : 1, id: (run?.id ?? 0) + 1, log: skipped });
-  };
-  const decide = (index: number) => {
-    if (!run || !info || !('choices' in info)) return;
-    const picked = info.choices[index];
-    const through = picked.good || run.scenario === 'bad';
-    // Loading carries on from the step that stopped; leaving a stuck job changes nothing but the outcome.
-    const step = !through ? run.step : calm() ? 5 : scenarios[run.scenario].stops;
-    const log = [...run.log, `You chose: ${picked.label}`, ...(!through || calm() ? [picked.result] : [])];
-    setRun({ ...run, choice: index, step, log });
-  };
-
-  const bad = done && run.scenario !== 'healthy' && !choice?.good;
-  const state = (step: number) => {
-    if (!run) return '';
-    if (bad && step === (choice && run.scenario === 'bad' ? 4 : stops)) return 'is-failed';
-    return run.step >= step && stops >= step ? 'is-on' : 'is-idle';
-  };
-  const reached = (step: number) => !run || (run.step >= step && stops >= step);
-  const failed = bad;
-  const asking = done && info && 'choices' in info && !choice;
-
+/* A box of the picture. With a note about the run it grows to hold a second line, keeping its centre. */
+function Node({ x, y, width, label, state = '', stage, note, limit }: NodeProps) {
+  const w = note ? Math.max(width, 264) : width;
+  const top = note ? y - 8 : y;
   return (
-    <div className={lab ? 'lab is-page' : 'lab'}>
-      <svg className={failed ? 'pipeline is-stopped' : 'pipeline'} viewBox="0 0 400 548" role="img" aria-label={`${sources.join(', ')} flow through Dataproc and a quality check into BigQuery, then into sales and demand reports`}>
-        {sources.map((name, i) => (
-          <g key={name} className="source">
-            <Pipe d={feed(i)} delay={-i * 0.55} />
-            <Node x={centre(i)} y={8} width={92} label={name} />
-          </g>
-        ))}
-        <Pipe d={toCheck} on={reached(3)} />
-        <Node x={200} y={170} width={128} label="Dataproc" state={state(2)} />
-        {run?.scenario === 'stuck' && run.step >= 2 && !choice?.good && <rect key={run.id} className={failed ? 'limit is-failed' : 'limit'} x="128" y="162" width="144" height="54" rx="27" pathLength={100} />}
-        <Pipe d={toStore} on={reached(4)} delay={-0.6} />
-        <Node x={200} y={240} width={168} label="Quality check" state={state(3)} />
-        <g className={state(4)}>
-          <clipPath id="vessel">
-            <path d={vessel} />
-          </clipPath>
-          <path className="node" d={vessel} />
-          <g clipPath="url(#vessel)">
-            <path className="water" d={wave} />
-            {/* rings spread where the data lands, in time with the pipes */}
-            <ellipse className="ripple" cx="200" cy="392" rx="70" ry="12" />
-            <ellipse className="ripple is-late" cx="200" cy="392" rx="70" ry="12" />
-          </g>
-          <text className="store" x="200" y="422">BigQuery</text>
-          <path className="rim" d={vessel} />
+    <g className={state}>
+      <rect className="node" x={x - w / 2} y={top} width={w} height={note ? 54 : 38} rx={note ? 24 : 19} />
+      <text x={x} y={note ? y + 13 : y + 25}>{label}</text>
+      {note && <text className="node-note" x={x} y={y + 34}>{note}</text>}
+      {/* the platform's time limit, running out around the box */}
+      {limit && <rect key={limit} className={stage === 'failed' || stage === 'warning' ? 'limit is-failed' : 'limit'} x={x - w / 2} y={top} width={w} height={note ? 54 : 38} rx={note ? 24 : 19} pathLength={100} />}
+      <Badge x={x + w / 2 - 6} y={top + 3} stage={stage} />
+    </g>
+  );
+}
+
+
+/* `stages` are extract, process, check, load and report. Without them the whole picture is lit and flowing. */
+export function Diagram({ stages, notes = [], limit }: { stages?: Stage[]; notes?: (string | undefined)[]; limit?: string }) {
+  const state = (i: number) => (stages ? look[stages[i]] : '');
+  const flows = (i: number) => !stages || stages[i] !== 'waiting';
+  const stopped = !!stages?.includes('failed');
+  return (
+    <svg className={stopped ? 'pipeline is-stopped' : 'pipeline'} viewBox="0 -2 400 564" role="img" aria-label={`${sources.join(', ')} flow through Dataproc and a quality check into BigQuery, then into sales and demand reports`}>
+      {/* every pipe's body first, so no pipe paints over another's flow or over a box */}
+      {sources.map((name, i) => <path key={name} className="pipe" d={feed(i)} />)}
+      <path className="pipe" d={toReports} />
+      {sources.map((name, i) => (
+        <g key={name} className={`source ${state(0)}`}>
+          <Pipe d={feed(i)} on={flows(0)} delay={-i * 0.55} bare />
+          <Node x={centre(i)} y={8} width={92} label={name} />
         </g>
-        <Pipe d={toReports} on={reached(4)} delay={-1} />
-        <Node x={200} y={506} width={248} label="Sales and demand reports" state={state(4)} />
-      </svg>
-      {lab ? (
-        <div className="lab-panel">
-          <div className="lab-controls" role="group" aria-label="Run the pipeline">
-            {(Object.keys(scenarios) as Scenario[]).map((key) => (
-              <button key={key} type="button" className="pill" aria-pressed={run?.scenario === key} onClick={() => start(key)}>
-                {scenarios[key].label}
-              </button>
-            ))}
-          </div>
-          <p className={failed ? 'lab-status is-failed' : 'lab-status'} aria-live="polite">
-            {!run ? '' : done ? (choice ? choice.result : scenarios[run.scenario].result) : `${running[run.step - 1]}…`}
-          </p>
-          {asking && (
-            <div className="lab-controls" role="group" aria-label="Your call">
-              {info.choices.map((option, index) => (
-                <button key={option.label} type="button" className="pill lab-choice" onClick={() => decide(index)}>{option.label}</button>
-              ))}
-            </div>
-          )}
-          {run && (
-            <ol className="lab-log" aria-label="Event log">
-              {run.log.slice(0, done ? -1 : undefined).map((line, index) => <li key={`${run.id}-${index}`}>{line}</li>)}
-            </ol>
-          )}
-        </div>
-      ) : (
-        <a className="lab-open" href="/floodgate" aria-label="Open the floodgate" title="Open the floodgate">
-          <GateIcon />
-        </a>
-      )}
+      ))}
+      <Pipe d={toCheck} on={flows(2)} />
+      <Node x={200} y={170} width={128} label="Dataproc" state={state(1)} stage={stages?.[1]} note={notes[1]} limit={limit} />
+      <Pipe d={toStore} on={flows(3)} delay={-0.6} />
+      <Node x={200} y={240} width={168} label="Quality check" state={state(2)} stage={stages?.[2]} note={notes[2]} />
+      <Pipe d={toReports} on={flows(4)} delay={-1} bare />
+      <g className={state(3)}>
+        <clipPath id="vessel">
+          <path d={vessel} />
+        </clipPath>
+        <path className="node" d={vessel} />
+        <g clipPath="url(#vessel)">
+          <path className="water" d={wave} />
+          {/* rings spread where the data lands, in time with the pipes */}
+          <ellipse className="ripple" cx="200" cy="392" rx="70" ry="12" />
+          <ellipse className="ripple is-late" cx="200" cy="392" rx="70" ry="12" />
+        </g>
+        <text className="store" x="200" y="422">BigQuery</text>
+        <path className="rim" d={vessel} />
+        <Badge x={308} y={336} stage={stages?.[3]} />
+      </g>
+      <Node x={200} y={506} width={248} label="Sales and demand reports" state={state(4)} stage={stages?.[4]} note={notes[4]} />
+    </svg>
+  );
+}
+
+export default function Pipeline() {
+  return (
+    <div className="lab">
+      <Diagram />
+      <a className="lab-open" href="/floodgate" aria-label="Open the floodgate" title="Open the floodgate">
+        <GateIcon />
+      </a>
     </div>
   );
 }

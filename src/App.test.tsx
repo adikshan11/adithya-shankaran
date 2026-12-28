@@ -14,30 +14,34 @@ describe('portfolio', () => {
     for (const id of ['#experience', '#principles', '#projects', '#contact']) {
       expect(document.querySelector(id)).not.toBeNull();
     }
-    for (const link of screen.getAllByRole('link', { name: 'Resume' })) {
+    for (const link of screen.getAllByRole('link', { name: 'Résumé' })) {
       expect(link.getAttribute('href')).toContain('.pdf');
     }
   });
 
-  it('asks for a decision at the floodgate and shows what each choice leads to', () => {
+  it('plays out each call at the floodgate, with one safe answer per case', () => {
     vi.useFakeTimers();
     render(<App path="/floodgate" />);
-    const settle = () => { for (let i = 0; i < 6; i++) act(() => void vi.advanceTimersByTime(2000)); };
-    const press = (name: string) => { fireEvent.click(screen.getByRole('button', { name })); settle(); };
-    const status = () => document.querySelector('.lab-status')!.textContent;
-    press('Healthy load');
-    expect(status()).toBe('Loaded. Reports are up to date.');
-    for (const [run, choice, result] of [
-      ['Bad data', 'Hold and fix', 'Bad rows fixed, then loaded. Reports are correct.'],
-      ['Bad data', 'Load anyway', 'Bad rows are now in the reports.'],
-      ['Stuck job', 'Fail it at its limit', 'Failed, alerted and re-run. Reports are up to date.'],
-      ['Stuck job', 'Leave it running', 'Stopped at 4 hours but shown as success. Reports are stale.'],
-    ]) {
-      press(run);
-      press(choice);
-      expect(status()).toBe(result);
-      expect(screen.getByRole('list', { name: 'Event log' }).textContent).toContain(`You chose: ${choice}`);
+    const settle = () => { for (let i = 0; i < 7; i++) act(() => void vi.advanceTimersByTime(1000)); };
+    const press = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
+    const result = () => document.querySelector('.gate-result')!;
+    for (const [tab, call, good, text] of [
+      ['Monday’s batches', 'Load A', false, '6 hours of sales missing'],
+      ['Monday’s batches', 'Load B', false, '212 repeated rows'],
+      ['Monday’s batches', 'Load C', true, 'Safe load'],
+      ['The 3 a.m. job', 'Give it till 5', false, 'no alert'],
+      ['The 3 a.m. job', 'Stop and re-run', true, 'Recovered'],
+      ['The 3 a.m. job', 'Start a second run', false, 'twice'],
+    ] as const) {
+      press(tab);
+      press(call);
+      expect(result().textContent).toBe(''); // the outcome is not given away before the run gets there
+      settle();
+      expect(result().textContent).toContain(text);
+      expect(result().classList.contains(good ? 'is-good' : 'is-bad')).toBe(true);
     }
+    press('Try again');
+    expect(result().textContent).toBe('');
     vi.useRealTimers();
   });
 

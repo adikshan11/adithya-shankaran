@@ -100,6 +100,22 @@ export function OutIcon() {
   );
 }
 
+export function ExpandIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="line-icon">
+      <path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5" />
+    </svg>
+  );
+}
+
+export function PageIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="line-icon">
+      <path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6" />
+    </svg>
+  );
+}
+
 export function UpIcon() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" className="line-icon">

@@ -33,7 +33,7 @@ function Progress({ track }: { track: Track }) {
 
 type Props = { track: Track | null; open: boolean; sounding: boolean; onToggle: () => void };
 
-/* The track on my Spotify, riding the stave. A click plays its preview here and shows where else to hear it. */
+/* The track on my Spotify. A click plays its preview here and shows where else to hear it. */
 export default function SpotifyNote({ track, open, sounding, onToggle }: Props) {
   if (!track) return null;
   const title = track.title.replace(REMASTER, '');
@@ -49,7 +49,7 @@ export default function SpotifyNote({ track, open, sounding, onToggle }: Props) 
       </div>
       <button type="button" className="spotify-note" onClick={onToggle} aria-expanded={open} aria-label={`${open ? 'Close' : 'Play'} ${title} by ${track.artist}`}>
         <span className="spotify-art">
-          {track.image && <img src={track.image} alt="" width={56} height={56} />}
+          {track.image && <img key={track.image} src={track.image} alt="" width={64} height={64} onError={(event) => (event.currentTarget.style.display = 'none')} />}
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d={sounding ? 'M7 5h3.5v14H7zM13.5 5H17v14h-3.5z' : 'M8 5.5v13l11-6.5z'} /></svg>
         </span>
         <span>

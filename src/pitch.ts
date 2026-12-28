@@ -28,6 +28,14 @@ export function strongestNote(spectrum: ArrayLike<number>, binHz: number): numbe
   return best > 0.01 && best > (total / (HIGH - LOW + 1)) * 3 ? found : null;
 }
 
+/* A played key on the same stave, moved by octaves into C4..B5 so it needs at most one ledger line. */
+export function onLedger(midi: number) {
+  const pc = midi % 12;
+  const octave = Math.min(5, Math.max(4, Math.floor(midi / 12) - 1));
+  const step = (octave - 4) * 7 + LETTER[pc] - 2; // steps above E4, the bottom line
+  return { name: NAMES[pc], sharp: NAMES[pc].length > 1, y: 66 - step * 6, ledger: step <= -2 ? 78 : step >= 10 ? 6 : null };
+}
+
 /* Lines at y 18, 30, 42, 54, 66 are F5, D5, B4, G4, E4. Notes outside move by octaves, keeping their names. */
 export function onStave(midi: number) {
   const pc = midi % 12;

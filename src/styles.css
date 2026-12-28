@@ -238,13 +238,59 @@
     margin-inline: auto;
   }
 
-  .lab.is-page { margin-top: 2rem; }
-
-  .lab-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin-top: 1rem; }
-  .lab-controls .pill { padding-inline: 0.75rem; font-size: 0.875rem; }
-  .lab-controls .pill[aria-pressed="true"] { border-color: var(--color-accent); background: var(--color-accent-soft); }
-  .lab-status { margin-top: 0.75rem; min-height: 1.5rem; text-align: center; font-size: 13px; color: var(--color-muted); }
-  .lab-status.is-failed { color: var(--color-corona); font-weight: 600; }
+  /* The Floodgate page: the call on the left, the pipeline it drives on the right. */
+  .gate-title { font-family: var(--font-display); font-size: clamp(1.563rem, 4.4vw, 2.44rem); font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; text-wrap: balance; }
+  .gate { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; margin-top: 1.5rem; }
+  .gate-panel { display: grid; gap: 1.25rem; align-content: start; min-width: 0; }
+  .gate-picture { width: min(100%, 22rem); margin-inline: auto; }
+  .gate-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 0.25rem; padding: 0.25rem; border: 1px solid var(--color-line); border-radius: 999px; }
+  .gate-tabs button { min-height: 2.5rem; border-radius: 999px; font-size: 0.875rem; font-weight: 600; cursor: pointer; color: var(--color-muted); }
+  .gate-tabs button[aria-pressed="true"] { background: var(--color-accent); color: var(--color-paper); }
+  .gate-brief { font-size: 1rem; line-height: 1.6; }
+  .gate-table { width: 100%; border-collapse: collapse; font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
+  .gate-table th, .gate-table td { padding: 0.75rem 0.375rem; border-bottom: 1px solid var(--color-line); text-align: right; }
+  .gate-table thead th { font-family: var(--font-display); font-size: 0.875rem; font-weight: 600; }
+  .gate-table tbody th { font-size: 13px; font-weight: 400; color: var(--color-muted); text-align: left; }
+  .gate-table tbody td { font-weight: 600; }
+  .gate-table tbody td:nth-child(2) { font-weight: 400; color: var(--color-muted); }
+  .gate-table .is-picked { background: var(--color-accent-soft); }
+  .gate-table .is-clue { color: var(--color-corona); box-shadow: inset 0 0 0 2px var(--color-corona); }
+  @media (max-width: 379px) { .gate-table { font-size: 0.8125rem; } .gate-table th, .gate-table td { padding-inline: 0.125rem; } .gate-table tbody th { font-size: 0.75rem; } }
+  .gate-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.625rem; }
+  .gate-call { display: grid; place-items: center; min-height: 3.25rem; padding: 0.5rem; border: 2px solid var(--color-accent); border-radius: 999px; color: var(--color-accent); font-weight: 600; line-height: 1.3; text-align: center; cursor: pointer; transition: background-color 150ms, transform 150ms; }
+  .gate-call:hover { background: var(--color-accent-soft); transform: translateY(-2px); }
+  .gate-call[aria-pressed="true"] { background: var(--color-accent); color: var(--color-paper); }
+  @media (max-width: 419px) { .gate-choices.is-long { grid-template-columns: minmax(0, 1fr); } }
+  .gate-table.is-facts tbody td:nth-child(2) { font-weight: 600; color: var(--color-ink); }
+  .gate-table.is-facts th, .gate-table.is-facts td { padding-block: 0.625rem; }
+  .gate .pipeline { font-size: 16px; }
+  .gate-picture { scroll-margin: 6rem 0 1rem; }
+  .pipeline .node-note { font-size: 14px; font-weight: 400; fill: var(--color-muted); }
+  .pipeline .is-warning .node, .pipeline .is-warning .rim { stroke: var(--color-corona); stroke-width: 3; }
+  .pipeline .is-warning .node-note, .pipeline .is-failed .node-note { fill: var(--color-corona); font-weight: 600; }
+  .badge-back { fill: var(--color-accent); stroke: var(--color-paper); stroke-width: 2; stroke-linejoin: round; }
+  .badge.is-warning .badge-back, .badge.is-failed .badge-back { fill: var(--color-corona); }
+  .badge path:not(.badge-back) { fill: none; stroke: var(--color-paper); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+  .badge-dot { fill: var(--color-paper); transform-box: fill-box; transform-origin: center; animation: beat 0.8s ease-in-out infinite alternate; }
+  .gate-after { display: grid; gap: 1rem; align-content: start; }
+  .gate-result:not(:empty) { display: grid; gap: 1.25rem 2rem; padding: 1.5rem; border: 1px solid var(--color-accent); border-radius: 1.5rem; corner-shape: squircle; background: color-mix(in srgb, var(--color-accent) 7%, var(--color-paper)); line-height: 1.6; }
+  .gate-result.is-bad:not(:empty) { border-color: var(--color-corona); background: color-mix(in srgb, var(--color-corona) 8%, var(--color-paper)); }
+  .gate-result h2, .gate-result h3 { font-size: 0.875rem; font-weight: 600; color: var(--color-muted); }
+  .gate-result h2 { color: var(--color-accent); }
+  .gate-result.is-bad h2 { color: var(--color-corona); }
+  .gate-fact { font-family: var(--font-display); font-size: 1.25rem; font-weight: 600; line-height: 1.3; text-wrap: balance; }
+  @media (min-width: 900px) { .gate-result:not(:empty) { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr); align-items: start; } }
+  .gate-foot { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  .gate-foot .pill { gap: 0.5rem; font-size: 0.875rem; }
+  .gate-foot svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+  /* the systems the data comes from are not buttons, so they carry no box */
+  .gate .pipeline .source .node { fill: none; stroke: none; }
+  /* a narrow phone shrinks the drawing, so its words are drawn larger */
+  @media (max-width: 379px) { .gate .pipeline { font-size: 19px; } .gate .pipeline .node-note { font-size: 17px; } }
+  @media (min-width: 900px) {
+    .gate { grid-template-columns: minmax(0, 12fr) minmax(0, 13fr); gap: 2rem 3rem; align-items: start; } .gate-after { grid-column: 1 / -1; }
+    .gate-picture { width: min(100%, 22rem); }
+  }
 
   .pipeline {
     width: 100%;
@@ -334,7 +380,7 @@
   .case .usage-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 1rem; text-align: left; }
   .line-icon { flex: none; width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   .gate-water { fill: currentColor; stroke: none; opacity: 0.3; }
-  .site-footer { display: grid; justify-items: center; gap: 1.25rem; border-top: 1px solid var(--color-line); padding-block: 1.75rem; font-size: 14px; color: var(--color-muted); }
+  .site-footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1.25rem; width: min(100% - 2.5rem, 73.5rem); margin-inline: auto; border-top: 1px solid var(--color-line); padding-block: 1.75rem; font-size: 14px; color: var(--color-muted); }
   .footer-brand { display: flex; align-items: center; gap: 0.75rem; }
   .footer-brand > .line-icon { width: 2.25rem; height: 2.25rem; color: var(--color-accent); stroke-width: 1.6; }
   .footer-brand > span { display: grid; font-weight: 600; line-height: 1.35; color: var(--color-ink); }
@@ -343,17 +389,90 @@
   .footer-place .line-icon { color: var(--color-corona); }
   .footer-place time { border-left: 1px solid var(--color-line); padding-left: 0.75rem; margin-left: 0.25rem; font-variant-numeric: tabular-nums; color: var(--color-ink); }
   .footer-links { display: flex; align-items: center; gap: 1.5rem; font-weight: 600; }
-  .footer-links a { display: inline-flex; align-items: center; gap: 0.25rem; min-height: 2.75rem; }
+  .footer-links a { display: inline-flex; align-items: center; justify-content: center; gap: 0.25rem; min-height: 2.75rem; min-width: 2rem; }
   .footer-links a:hover { color: var(--color-accent); }
-  @media (min-width: 900px) { .site-footer { grid-template-columns: 1fr auto 1fr; align-items: center; } .footer-brand { justify-self: start; } .footer-links { justify-self: end; } }
-  .contact { display: grid; gap: 2rem; align-items: center; }
-  @media (min-width: 900px) { .contact { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 4rem; } }
-  .contact-title { font-family: var(--font-display); font-size: clamp(1.95rem, 6vw, 3.815rem); font-weight: 600; line-height: 1.1; text-wrap: balance; }
+  @media (min-width: 900px) { .site-footer { display: grid; grid-template-columns: 1fr auto 1fr; } .footer-links { justify-self: end; } }
+
+  .contact { display: grid; gap: 2rem; margin-top: 1rem; }
+  @media (min-width: 900px) { .contact { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 4rem; align-items: center; } .resume-card { justify-self: end; } }
+  .contact-title { max-width: 18ch; font-family: var(--font-display); font-size: clamp(1.563rem, 7.2vw, 3.05rem); font-weight: 600; line-height: 1.15; letter-spacing: -0.02em; text-wrap: balance; }
+  .contact p { max-width: 36rem; }
   .contact .pill { gap: 0.625rem; }
-  .resume-card { position: relative; display: grid; gap: 0.75rem; justify-items: start; padding: 2rem; transition: transform 200ms; }
-  .resume-card:hover { transform: translateY(-3px); }
-  .resume-title { font-family: var(--font-display); font-size: 1.953rem; font-weight: 600; }
-  .resume-open { display: inline-flex; align-items: center; gap: 0.375rem; margin-top: 0.5rem; font-weight: 600; color: var(--color-accent); }
+  .resume-card { display: grid; justify-items: start; gap: 0.5rem; width: 100%; max-width: 24rem; padding: 1.75rem; border: 1px solid var(--color-line); border-radius: 1.5rem; corner-shape: squircle; background: color-mix(in srgb, var(--color-accent) 7%, var(--color-paper)); transition: border-color 200ms, transform 200ms; }
+  .resume-card:hover { border-color: var(--color-accent); transform: translateY(-3px); }
+  .resume-card svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.6; }
+  .resume-card > svg { width: 2rem; height: 2rem; color: var(--color-accent); }
+  .resume-title { font-family: var(--font-display); font-size: 1.5625rem; font-weight: 600; line-height: 1.25; }
+  .resume-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; width: 100%; margin-top: 0.75rem; }
+  .resume-open { display: inline-flex; align-items: center; gap: 0.375rem; font-weight: 600; color: var(--color-accent); }
+  .resume-note { font-size: 13px; color: var(--color-muted); }
+
+  /* One stave across the section: who is playing above it, the keys that write on it below. */
+  .stave { margin-top: 0; }
+  .room-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.25rem 4rem; }
+  .music { display: grid; gap: 0.25rem; }
+  .music .heading { margin-bottom: 1rem; }
+  .music-title { max-width: 22ch; font-family: var(--font-display); font-size: clamp(1.25rem, 2.2vw, 1.5625rem); font-weight: 600; line-height: 1.25; text-wrap: balance; }
+  .music-sub { font-size: 0.875rem; color: var(--color-muted); }
+  .stave-sheet { position: relative; height: 88px; margin-block: 1rem 0.75rem; }
+  .stave-lines { position: absolute; inset: 0; overflow: hidden; mask-image: linear-gradient(90deg, #000 88%, transparent); }
+  .stave-lines svg { display: block; max-width: none; fill: none; stroke: var(--color-accent); stroke-width: 1.5; opacity: 0.45; animation: stave 6s linear infinite; }
+  .stave-over { position: absolute; inset: 0; overflow: visible; }
+  .clef { fill: var(--color-accent); }
+  .stave-line { transform-box: fill-box; transform-origin: center; vector-effect: non-scaling-stroke; }
+  .stave.is-playing .stave-lines svg .stave-line { animation: swell 0.9s ease-in-out infinite alternate; }
+  .stave-line:nth-of-type(2) { animation-delay: -0.15s !important; }
+  .stave-line:nth-of-type(3) { animation-delay: -0.3s !important; }
+  .stave-line:nth-of-type(4) { animation-delay: -0.45s !important; }
+  .stave-line:nth-of-type(5) { animation-delay: -0.6s !important; }
+  /* While the preview plays the strip holds still, so each note stays on the line it was written on. */
+  .stave.is-sounding .stave-lines svg { animation: none; opacity: 1; }
+  .stave-note { fill: var(--color-corona); stroke: var(--color-corona); stroke-width: 2; }
+  .stave-note .sharp { stroke-width: 1.5; fill: none; }
+
+  /* The player: the track, with where else to hear it in the top corner. */
+  .spotify-box { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.625rem; width: min(100%, 24rem); padding: 0.875rem; border: 1px solid var(--color-line); border-radius: 1.75rem; corner-shape: squircle; }
+  .spotify-note { display: flex; align-items: center; gap: 0.875rem; min-width: 0; padding-right: 4.25rem; text-align: left; cursor: pointer; }
+  .spotify-art { position: relative; flex: none; display: grid; place-items: center; width: 4rem; height: 4rem; overflow: hidden; border-radius: 34%; corner-shape: squircle; background: var(--color-accent); scale: calc(1 + var(--beat, 0) * 0.1); }
+  .spotify-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .spotify-art:has(img)::after { content: ''; position: absolute; inset: 0; background: rgb(0 0 0 / 0.28); }
+  .spotify-art svg { position: relative; z-index: 1; width: 1.5rem; height: 1.5rem; fill: #fff; filter: drop-shadow(0 1px 3px rgb(0 0 0 / 0.6)); transition: transform 200ms; }
+  .spotify-note:hover svg { transform: scale(1.25); }
+  .spotify-note:active svg { transform: scale(0.95); }
+  .spotify-note > span:last-child { display: grid; min-width: 0; line-height: 1.35; }
+  .spotify-title, .spotify-by { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .spotify-title { font-family: var(--font-display); font-size: 1rem; font-weight: 600; }
+  .spotify-note:hover .spotify-title { color: var(--color-accent); }
+  .spotify-by { font-size: 13px; color: var(--color-muted); }
+  .spotify-progress { display: flex; align-items: center; gap: 0.75rem; width: 100%; font-size: 13px; color: var(--color-muted); font-variant-numeric: tabular-nums; }
+  .spotify-progress svg { flex: 1; width: 0; min-width: 0; height: 10px; fill: none; stroke: var(--color-accent); stroke-width: 2; stroke-linecap: round; }
+  .spotify-progress .is-rest { opacity: 0.25; }
+  .spotify-actions { position: absolute; top: 0.25rem; right: 0.375rem; display: flex; color: var(--color-accent); }
+  .spotify-actions > * { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; cursor: pointer; transition: color 200ms, transform 200ms; }
+  .spotify-actions > *:hover { color: var(--color-corona); transform: translateY(-2px); }
+  .spotify-actions svg { width: 1.25rem; height: 1.25rem; }
+
+  @media (max-width: 599px) { .spotify-actions { position: static; justify-self: end; margin: -0.625rem -0.5rem -0.75rem 0; } .spotify-note { padding-right: 0; } }
+
+  /* The keys. A slot is one white key and the black key that follows it. */
+  .kb { display: flex; gap: 3px; height: clamp(9rem, 13vw, 11rem); padding-top: 0.5rem; border-top: 2px solid var(--color-accent); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  .kb-slot { position: relative; flex: 1; min-width: 0; }
+  .kb-white, .kb-black { touch-action: pan-y; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform 90ms, background-color 120ms; }
+  .kb-white { display: flex; align-items: flex-end; justify-content: center; width: 100%; height: 100%; padding-bottom: 0.625rem; border-radius: 0 0 0.75rem 0.75rem; corner-shape: squircle; background: color-mix(in srgb, var(--color-ink) 78%, var(--color-paper)); color: var(--color-paper); font-size: 13px; font-weight: 600; transform-origin: top; box-shadow: inset 0 -5px 0 rgb(0 0 0 / 0.18); }
+  [data-theme="light"] .kb-white { background: #fff; color: var(--color-ink); box-shadow: inset 0 0 0 1px var(--color-line), inset 0 -5px 0 rgb(13 38 44 / 0.14); }
+  .kb-black { position: absolute; top: 0; right: calc(-30% - 1.5px); z-index: 1; width: 60%; height: 62%; border-radius: 0 0 0.5rem 0.5rem; background: var(--color-paper); box-shadow: inset 0 -5px 0 color-mix(in srgb, var(--color-accent) 55%, transparent), 0 2px 4px rgb(0 0 0 / 0.35); }
+  [data-theme="light"] .kb-black { background: var(--color-ink); }
+  .kb-white span { opacity: 0; transition: opacity 150ms; }
+  @media (hover: hover) and (pointer: fine) { .kb:focus-within .kb-white span { opacity: 0.75; } .kb-white:hover:not(.is-down) { background: color-mix(in srgb, var(--color-accent) 25%, #fff); } .kb-black:hover:not(.is-down) { background: color-mix(in srgb, var(--color-accent) 45%, #06151a); } }
+  .kb .is-down, .kb .is-heard { background: var(--color-corona); transform: translateY(3px); box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.2); }
+  .kb .kb-white.is-down, .kb .kb-white.is-heard { transform: scaleY(0.985); }
+  .kb button:focus-visible { outline: 3px solid var(--color-corona); outline-offset: -3px; }
+  /* Phones: one octave and a C, wide enough for a finger. Tablets: two. */
+  @media (max-width: 899px) { .kb-slot:nth-child(-n+7) { display: none; } }
+  @media (max-width: 599px) { .kb-slot:nth-child(n+16) { display: none; } .kb-slot:nth-child(15) .kb-black { display: none; } }
+  .kb-foot { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 1rem; font-size: 0.875rem; color: var(--color-muted); }
+  .kb-foot .pill { gap: 0.625rem; color: var(--color-ink); }
+  .kb-foot .pill svg { width: 1rem; height: 1rem; }
   /* Phones: the résumé button follows the first paragraph, so it is on the first screen. */
   @media (max-width: 899px) { .hero-body { display: flex; flex-direction: column; } .hero-body > p:not(:first-child) { order: 1; } .hero-body > dl { order: 2; } }
   /* .pill comes later and sets its own display, so these name both classes */
@@ -364,49 +483,6 @@
   .ripple { fill: none; stroke: var(--color-accent); stroke-width: 2; transform-box: fill-box; transform-origin: center; animation: ripple 2.4s ease-out infinite; }
   .ripple.is-late { animation-delay: -1.2s; }
   .pipeline.is-stopped .ripple, .pipeline .is-idle .ripple { display: none; }
-  .stave { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; margin-top: 1.5rem; padding-block: 1rem; }
-  .stave:has(.spotify-box) { padding-block: 1.5rem 2rem; }
-  @media (max-width: 899px) { .spotify-box { margin-top: 2.5rem !important; } }
-  .stave > * { grid-area: 1 / 1; }
-  .stave-lines { justify-self: stretch; overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
-  .stave-lines svg { display: block; max-width: none; fill: none; stroke: var(--color-accent); stroke-width: 1.5; opacity: 0.7; animation: stave 6s linear infinite; }
-  /* Playing: each line swells a beat after the one above it. */
-  .stave-line { transform-box: fill-box; transform-origin: center; vector-effect: non-scaling-stroke; }
-  .stave.is-playing svg .stave-line { animation: swell 0.9s ease-in-out infinite alternate; }
-  .stave-line:nth-of-type(2) { animation-delay: -0.15s !important; }
-  .stave-line:nth-of-type(3) { animation-delay: -0.3s !important; }
-  .stave-line:nth-of-type(4) { animation-delay: -0.45s !important; }
-  .stave-line:nth-of-type(5) { animation-delay: -0.6s !important; }
-  /* No box: the lines part around the track, like water around a stone. */
-  .spotify-note { position: relative; z-index: 1; display: flex; align-items: center; gap: 0.875rem; max-width: min(100%, 24rem); min-width: 0; text-align: left; cursor: pointer; animation: bob 6s ease-in-out infinite; }
-  .spotify-art { position: relative; flex: none; display: grid; place-items: center; width: 3.5rem; height: 3.5rem; overflow: hidden; border-radius: 34%; corner-shape: squircle; background: var(--color-accent); }
-  .spotify-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .spotify-art:has(img)::after { content: ''; position: absolute; inset: 0; background: rgb(0 0 0 / 0.28); }
-  .spotify-art { scale: calc(1 + var(--beat, 0) * 0.14); }
-  .spotify-art svg { position: relative; z-index: 1; width: 1.5rem; height: 1.5rem; fill: #fff; filter: drop-shadow(0 1px 3px rgb(0 0 0 / 0.6)); transition: transform 200ms; }
-  .spotify-note:hover svg { transform: scale(1.25); }
-  .spotify-note > span:last-child { display: grid; min-width: 0; line-height: 1.35; }
-  .spotify-title, .spotify-by { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-  .spotify-title { font-family: var(--font-display); font-size: 1rem; font-weight: 600; }
-  .spotify-note:hover .spotify-title { color: var(--color-accent); }
-  .spotify-by { font-size: 13px; color: var(--color-muted); }
-  @media (min-width: 900px) { .stave:has(.spotify-box) .stave-lines { mask-image: linear-gradient(90deg, transparent, #000 8%, #000 28%, transparent 36%, transparent 64%, #000 72%, #000 92%, transparent); } }
-  @media (max-width: 899px) { .stave > :not(.stave-lines) { grid-area: 2 / 1; margin-top: 0.75rem; } }
-  /* The player: where to take the track in the top corner, then the track, then my place in it once opened. */
-  /* As wide as the track itself, so the marks, the cover and the water line share the same two edges. */
-  .spotify-box { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.25rem; width: fit-content; min-width: min(17rem, 100% - 2rem); max-width: min(100% - 2rem, 24rem); }
-  .spotify-progress { display: flex; align-items: center; gap: 0.75rem; width: 100%; font-size: 13px; color: var(--color-muted); font-variant-numeric: tabular-nums; }
-  .spotify-progress { position: absolute; top: calc(100% + 0.5rem); left: 0; }
-  .spotify-progress svg { flex: 1; width: 0; min-width: 0; height: 10px; fill: none; stroke: var(--color-accent); stroke-width: 2; stroke-linecap: round; }
-  .spotify-progress .is-rest { opacity: 0.25; }
-  .spotify-actions { position: absolute; bottom: 100%; right: -0.5rem; display: flex; color: var(--color-accent); }
-  .spotify-actions > * { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; cursor: pointer; transition: color 200ms, transform 200ms; }
-  .spotify-actions > *:hover { color: var(--color-corona); transform: translateY(-2px); }
-  .spotify-actions svg { width: 1.25rem; height: 1.25rem; }
-  .stave-note { fill: var(--color-corona); stroke: var(--color-corona); stroke-width: 2; }
-  .stave-note .sharp { stroke-width: 1.5; fill: none; }
-  /* While the preview plays the strip holds still, so each note stays on the line it was written on. */
-  .stave.is-sounding .stave-lines svg { animation: none; opacity: 1; }
   .pipeline .store { font-family: var(--font-display); font-size: 25px; }
   .pipeline g { transition: opacity 300ms; }
   .pipeline .is-idle { opacity: 0.4; }
@@ -424,7 +500,6 @@
       column-gap: 3rem;
     }
     .lab:not(.is-page) { grid-column: 2; grid-row: 1 / span 2; width: 100%; align-self: start; position: sticky; top: 6rem; }
-    .lab.is-page { width: 100%; max-width: 58rem; margin-top: 2rem; display: grid; grid-template-columns: minmax(0, 24rem) minmax(0, 1fr); gap: 3rem; align-items: start; }
     .hero-body { grid-column: 1; }
   }
 
@@ -479,17 +554,6 @@
   [data-theme="dark"] .eclipse[data-turned] .eclipse-cut { animation-name: to-moon; }
   [data-theme="dark"] .eclipse[data-turned] .eclipse-corona { animation: totality 900ms ease both; }
 
-  /* One centred line under the stave, and an octave that opens the piano. */
-  .music { display: grid; justify-items: center; gap: 0.25rem; margin-top: 0.5rem; text-align: center; }
-  .music-title { font-family: var(--font-display); font-size: clamp(1.1rem, 3vw, 1.4rem); font-weight: 600; text-wrap: balance; }
-  .music-sub { font-size: 0.875rem; color: var(--color-muted); }
-  .keys-button { margin-top: 1rem; padding: 0.25rem; cursor: pointer; transition: transform 200ms; }
-  .keys-button:hover { transform: translateY(-3px); }
-  .keys-button svg { width: 11rem; height: auto; }
-  .key-white { fill: color-mix(in srgb, var(--color-ink) 8%, var(--color-paper)); stroke: var(--color-accent); stroke-width: 1.5; transition: fill 200ms calc(var(--i) * 55ms); }
-  .key-black { fill: var(--color-accent); }
-  /* the keys light one after another, like a run up the octave */
-  .keys-button:hover .key-white, .keys-button:focus-visible .key-white, .keys-button[aria-expanded='true'] .key-white { fill: var(--color-corona); }
 
   .heading {
     display: flex;
@@ -581,6 +645,7 @@
   to { stroke-dashoffset: 0; }
 }
 
+@keyframes beat { to { transform: scale(1.4); } }
 @keyframes flow { from { stroke-dashoffset: 50; } to { stroke-dashoffset: 0; } }
 @keyframes wave { to { transform: translateX(-120px); } }
 @keyframes ripple { from { transform: scale(0.15); opacity: 0.9; } to { transform: scale(1.25); opacity: 0; } }
@@ -633,9 +698,9 @@
   .ripple { display: none; }
 
   .stave-lines svg,
-  .stave.is-playing svg .stave-line,
-  .spotify-note,
+  .stave.is-playing .stave-lines svg .stave-line,
   .water,
+  .badge-dot,
   .liquid-water,
   .eclipse-cut,
   .eclipse-corona,

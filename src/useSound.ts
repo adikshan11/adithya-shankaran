@@ -1,5 +1,5 @@
 import { type RefObject, useEffect, useRef, useState } from 'react';
-import { onStave, strongestNote } from './pitch';
+import { onLedger, onStave, strongestNote } from './pitch';
 
 // which slice of the spectrum drives each stave line, top line first: highs at the top, bass at the bottom
 const BANDS = [[41, 120], [17, 40], [7, 16], [3, 6], [1, 2]];
@@ -14,13 +14,27 @@ const shape = (tag: string, attributes: Record<string, string | number>) => {
 };
 
 /* One note head with its stem, by the engraving rule, and a sharp sign when it has one. */
-function noteShape(midi: number) {
-  const { name, sharp, y } = onStave(midi);
+function noteShape(midi: number, { name, sharp, y } = onStave(midi)) {
   const group = shape('g', { class: 'stave-note', 'data-note': name });
   const down = y <= 42;
   group.append(shape('ellipse', { rx: 7, ry: 5, transform: 'rotate(-22)' }), shape('path', { d: down ? 'M-6 1v26' : 'M6-1v-26' }));
   if (sharp) group.append(shape('path', { class: 'sharp', d: 'M-17-7v14M-13-8v14M-20-1.5l10-2.5M-20 4l10-2.5' }));
   return { group, y };
+}
+
+/* A key pressed on the keyboard below is written above it, then drifts off to the left like the song's notes. */
+export function writePlayed(layer: SVGGElement, midi: number, x: number) {
+  const place = onLedger(midi);
+  const { group, y } = noteShape(midi, place);
+  if (place.ledger !== null) group.append(shape('path', { class: 'ledger', d: `M-12 ${place.ledger - y}h24` }));
+  group.setAttribute('transform', `translate(${x} ${y})`);
+  layer.append(group);
+  const still = typeof group.animate !== 'function' || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (still) return void window.setTimeout(() => group.remove(), 1600);
+  group.animate(
+    [{ transform: `translate(${x}px, ${y}px)`, opacity: 1 }, { opacity: 1, offset: 0.6 }, { transform: `translate(${x - 220}px, ${y}px)`, opacity: 0 }],
+    { duration: 2400, easing: 'linear' },
+  ).onfinish = () => group.remove();
 }
 
 /* The height of the wave at x, from a line's resting place: the same curve the lines are drawn with. */
@@ -92,6 +106,9 @@ export function useSound(url: string | undefined, stave: RefObject<HTMLDivElemen
           written.push(note);
           last = now;
           lastMidi = midi;
+          const key = stave.current?.closest('section')?.querySelector(`[data-midi="${midi}"]`);
+          key?.classList.add('is-heard');
+          window.setTimeout(() => key?.classList.remove('is-heard'), 450);
         }
       }
       written = written.filter(({ group, y, born }) => {

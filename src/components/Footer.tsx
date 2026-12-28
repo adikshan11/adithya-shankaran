@@ -15,7 +15,7 @@ export default function Footer() {
   }, []);
 
   return (
-    <footer className="segment site-footer mx-auto max-w-[76rem] px-5">
+    <footer className="segment site-footer">
       <p className="footer-brand">
         <GateIcon />
         <span>

@@ -9,6 +9,8 @@ import type { CSSProperties } from 'react';
 // big screens, where every full-screen layer costs the graphics chip.
 const STRIPS = 1;
 import { pianoStore } from '../piano/store';
+import { ExpandIcon } from './Icons';
+import Keyboard from './Keyboard';
 import SectionHeading from './SectionHeading';
 import Stave from './Stave';
 
@@ -82,11 +84,16 @@ export default function PianoRoom() {
 
   return (
     <section id="piano" aria-labelledby="piano-heading" className="py-8">
-      <SectionHeading id="piano-heading" mark="keys" title="Off the clock" />
-      <Stave />
-      <div className="music">
-        <p className="music-title">Rock and western classical musician</p>
-        <p className="music-sub">Keyboard Grade 8 · Trinity College London</p>
+      <Stave>
+        <div className="music">
+          <SectionHeading id="piano-heading" mark="keys" title="Off the clock" />
+          <p className="music-title">Rock and western classical musician</p>
+          <p className="music-sub">Keyboard Grade 8 · Trinity College London</p>
+        </div>
+      </Stave>
+      <Keyboard />
+      <div className="kb-foot">
+        <p>Play a few notes</p>
         <button
           ref={trigger}
           type="button"
@@ -107,15 +114,10 @@ export default function PianoRoom() {
             }
             pianoStore.set(!open);
           }}
-          className="keys-button"
-          aria-label={open ? 'Close the piano' : 'Play the piano'}
-          title={open ? 'Close the piano' : 'Play the piano'}
+          className="pill"
         >
-          {/* one octave: tap it and the whole instrument opens */}
-          <svg viewBox="0 0 140 56" aria-hidden="true">
-            {Array.from({ length: 7 }, (_, i) => <rect key={i} className="key-white" x={i * 20 + 1} y="1" width="18" height="54" rx="5" style={{ '--i': i } as CSSProperties} />)}
-            {[1, 2, 4, 5, 6].map((i) => <rect key={i} className="key-black" x={i * 20 - 6} y="0" width="12" height="33" rx="3" />)}
-          </svg>
+          <ExpandIcon />
+          Full piano
         </button>
       </div>
 

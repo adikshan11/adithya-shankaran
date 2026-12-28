@@ -49,7 +49,7 @@ export default function App({ path = '/' }: { path?: Route }) {
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <a href="/Adithya_Shankaran_Resume.pdf" className="liquid">
               <span className="liquid-water" aria-hidden="true" />
-              <span className="liquid-label">Resume</span>
+              <span className="liquid-label">Résumé</span>
             </a>
             <SocialLinks />
           </div>

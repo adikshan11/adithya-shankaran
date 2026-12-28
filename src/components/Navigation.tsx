@@ -4,7 +4,7 @@ import ThemeToggle from './ThemeToggle';
 
 export default function Navigation({ path }: { path: string }) {
   const home = path === '/';
-  const link = 'rounded-full px-3 py-1.5 font-medium text-ink/80 transition hover:bg-accent-soft hover:text-accent';
+  const link = 'rounded-full px-3 max-[359px]:px-1.5 py-1.5 font-medium text-ink/80 transition hover:bg-accent-soft hover:text-accent';
   const current = 'aria-[current=page]:underline aria-[current=page]:decoration-corona aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8';
   const bar = useRef<HTMLDivElement>(null);
   const lens = useLens(bar);
@@ -20,7 +20,7 @@ export default function Navigation({ path }: { path: string }) {
           <a href="/floodgate" aria-current={path === '/floodgate' ? 'page' : undefined} className={`${link} ${current}`}>Floodgate</a>
           <a href={home ? '#principles' : '/#principles'} className={`${link} hidden md:block`}>How I build</a>
           <a href={home ? '#contact' : '/#contact'} className={`${link} hidden md:block`}>Let’s connect</a>
-          <a href="/Adithya_Shankaran_Resume.pdf" className={link}>Resume</a>
+          <a href="/Adithya_Shankaran_Resume.pdf" className={link}>Résumé</a>
           <ThemeToggle />
         </div>
       </div>
