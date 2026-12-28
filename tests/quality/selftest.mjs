@@ -14,6 +14,7 @@ const cases = [
   ['noname', 'a11y', 'axe: floodgate, light', 'button-name'],
   ['lie', 'function', 'load-a tells the truth', '6 hours of sales missing'],
   ['nochart', 'function', 'activity chart', 'toBeGreaterThan'],
+  ['markover', 'layout', 'floodgate states at 1440px', 'touches'],
   ['colour', 'visual', 'pages, desktop, light', 'pixels'],
 ];
 

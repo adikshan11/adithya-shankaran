@@ -31,6 +31,9 @@ const marks = {
   running: '',
 };
 
+/* The status column: every mark sits in one line, clear of the boxes. */
+const MARKS = 354;
+
 /* How a stage went, told by shape as well as colour. */
 function Badge({ x, y, stage }: { x: number; y: number; stage?: Stage }) {
   if (!stage || stage === 'waiting') return null;
@@ -55,7 +58,7 @@ function Node({ x, y, width, label, state = '', stage, note, limit }: NodeProps)
       {note && <text className="node-note" x={x} y={y + 34}>{note}</text>}
       {/* the platform's time limit, running out around the box */}
       {limit && <rect key={limit} className={stage === 'failed' || stage === 'warning' ? 'limit is-failed' : 'limit'} x={x - w / 2} y={top} width={w} height={note ? 54 : 38} rx={note ? 24 : 19} pathLength={100} />}
-      <Badge x={x + w / 2 - 6} y={top + 3} stage={stage} />
+      <Badge x={MARKS} y={top + (note ? 27 : 19)} stage={stage} />
     </g>
   );
 }
@@ -95,7 +98,7 @@ export function Diagram({ stages, notes = [], limit }: { stages?: Stage[]; notes
         </g>
         <text className="store" x="200" y="422">BigQuery</text>
         <path className="rim" d={vessel} />
-        <Badge x={308} y={336} stage={stages?.[3]} />
+        <Badge x={MARKS} y={391} stage={stages?.[3]} />
       </g>
       <Node x={200} y={506} width={248} label="Sales and demand reports" state={state(4)} stage={stages?.[4]} note={notes[4]} />
     </svg>

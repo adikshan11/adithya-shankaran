@@ -40,7 +40,7 @@ describe('portfolio', () => {
       expect(result().textContent).toContain(text);
       expect(result().classList.contains(good ? 'is-good' : 'is-bad')).toBe(true);
     }
-    press('Try again');
+    press('Reset');
     expect(result().textContent).toBe('');
     vi.useRealTimers();
   });

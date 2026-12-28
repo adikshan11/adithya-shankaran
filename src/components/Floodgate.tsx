@@ -18,7 +18,7 @@ const waiting: [Stage, string?] = ['waiting'];
 const cases: { tab: string; brief: string; choices: Choice[] }[] = [
   {
     tab: 'Monday’s batches',
-    brief: 'A weekend sale began at midnight. Three batches arrived and one is safe to load.',
+    brief: 'A weekend sale ran all day, midnight to midnight. Three batches arrived and one is safe to load.',
     choices: [
       {
         label: 'Load A',
@@ -26,8 +26,8 @@ const cases: { tab: string; brief: string; choices: Choice[] }[] = [
         path: [done(), done(), done('No repeats, volume above usual'), done(), warned('6 hours of sales missing')],
         title: 'Incomplete data loaded',
         fact: '6 hours of sales missing',
-        why: 'The sale raised order volume and hid an extract that stopped at 17:58.',
-        lesson: 'Check freshness alongside volume and uniqueness.',
+        why: 'The sale ran until midnight, but the extract stopped at 17:58. Higher volume hid the gap.',
+        lesson: 'Validate completeness and freshness alongside volume and uniqueness.',
         clue: 3,
       },
       {
@@ -223,10 +223,10 @@ export default function Floodgate() {
           {run && (
             <button type="button" className="pill" onClick={() => setRun(null)}>
               <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.6-3.7M4.5 1.5v3h3" /></svg>
-              Try again
+              Reset
             </button>
           )}
-          <a className="pill" href="/case/stuck-jobs">The stuck job case study</a>
+          <a className="gate-more" href="/case/stuck-jobs">The stuck job case study</a>
         </p>
       </div>
     </div>

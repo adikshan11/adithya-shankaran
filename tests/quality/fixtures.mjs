@@ -20,6 +20,7 @@ const defects = {
   noname: () => document.querySelector('.gate-choices button')?.replaceChildren(),
   lie: () => document.querySelector('.gate-fact')?.replaceChildren('Safe load'),
   nochart: () => document.querySelectorAll('.usage-chart rect').forEach((bar) => bar.style.setProperty('display', 'none')),
+  markover: () => document.querySelector('.pipeline .badge')?.setAttribute('transform', 'translate(200 189)'),
   colour: () => document.querySelector('h1')?.style.setProperty('color', 'rgb(128, 40, 200)'),
 };
 

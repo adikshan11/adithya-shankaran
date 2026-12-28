@@ -6,6 +6,8 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   test: {
     environment: 'jsdom',
+    // tests/ holds browser scripts with their own runners
+    include: ['src/**/*.test.{ts,tsx}'],
     setupFiles: './src/test-setup.ts',
   },
 });

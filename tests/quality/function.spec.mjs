@@ -66,7 +66,7 @@ test('keyboard alone can choose, and reset returns to the start', async ({ page 
   await page.getByRole('button', { name: 'Load B' }).focus();
   await page.keyboard.press('Enter');
   await expect(page.locator('.gate-result')).toContainText('212 repeated rows');
-  await page.getByRole('button', { name: 'Try again' }).focus();
+  await page.getByRole('button', { name: 'Reset' }).focus();
   await page.keyboard.press('Space');
   await expect(page.locator('.gate-result')).toBeEmpty();
   await expect(page.locator('.pipeline .badge')).toHaveCount(0);

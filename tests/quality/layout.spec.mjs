@@ -11,7 +11,7 @@ const measure = () => {
   };
   const all = [...document.querySelectorAll('body *')].filter((e) => !e.ownerSVGElement && shown(e));
   const controls = all.filter((e) => e.matches('a[href], button, input, select, summary'));
-  const found = { overflow: [], cut: [], overlap: [], size: [], centre: [], target: [], pointer: [] };
+  const found = { overflow: [], cut: [], overlap: [], size: [], centre: [], target: [], pointer: [], marks: [] };
 
   if (root.scrollWidth > root.clientWidth) found.overflow.push(`page is ${root.scrollWidth}px wide in ${root.clientWidth}px`);
   for (const e of all) if (e.getBoundingClientRect().right > root.clientWidth + 1 && !clippedByParent(e) && !e.matches('[aria-hidden="true"]')) found.overflow.push(name(e));
@@ -53,10 +53,18 @@ const measure = () => {
   }
   // a hand cursor only on things that do something
   for (const e of all) if (getComputedStyle(e).cursor === 'pointer' && !e.closest('a[href], button, label, summary, input, select, [role="button"], [tabindex]')) found.pointer.push(name(e));
+  // a status mark stands clear of every box of the diagram
+  for (const mark of document.querySelectorAll('.pipeline .badge')) {
+    const m = mark.getBoundingClientRect();
+    for (const box of mark.ownerSVGElement.querySelectorAll('.node')) {
+      const b = box.getBoundingClientRect();
+      if (Math.min(m.right, b.right) - Math.max(m.left, b.left) > 0 && Math.min(m.bottom, b.bottom) - Math.max(m.top, b.top) > 0) found.marks.push(`${mark.getAttribute('class')} touches ${box.parentElement.textContent}`);
+    }
+  }
   return found;
 };
 
-const clean = { overflow: [], cut: [], overlap: [], size: [], centre: [], target: [], pointer: [] };
+const clean = { overflow: [], cut: [], overlap: [], size: [], centre: [], target: [], pointer: [], marks: [] };
 
 for (const width of widths) {
   for (const [label, path] of Object.entries(pages)) {

@@ -242,12 +242,12 @@
   .gate-title { font-family: var(--font-display); font-size: clamp(1.563rem, 4.4vw, 2.44rem); font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; text-wrap: balance; }
   .gate { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; margin-top: 1.5rem; }
   .gate-panel { display: grid; gap: 1.25rem; align-content: start; min-width: 0; }
-  .gate-picture { width: min(100%, 22rem); margin-inline: auto; }
+  .gate-picture { width: min(100%, 24rem); margin-inline: auto; }
   .gate-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 0.25rem; padding: 0.25rem; border: 1px solid var(--color-line); border-radius: 999px; }
   .gate-tabs button { min-height: 2.5rem; border-radius: 999px; font-size: 0.875rem; font-weight: 600; cursor: pointer; color: var(--color-muted); }
   .gate-tabs button[aria-pressed="true"] { background: var(--color-accent); color: var(--color-paper); }
   .gate-brief { font-size: 1rem; line-height: 1.6; }
-  .gate-table { width: 100%; border-collapse: collapse; font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
+  .gate-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
   .gate-table th, .gate-table td { padding: 0.75rem 0.375rem; border-bottom: 1px solid var(--color-line); text-align: right; }
   .gate-table thead th { font-family: var(--font-display); font-size: 0.875rem; font-weight: 600; }
   .gate-table tbody th { font-size: 13px; font-weight: 400; color: var(--color-muted); text-align: left; }
@@ -255,6 +255,10 @@
   .gate-table tbody td:nth-child(2) { font-weight: 400; color: var(--color-muted); }
   .gate-table .is-picked { background: var(--color-accent-soft); }
   .gate-table .is-clue { color: var(--color-corona); box-shadow: inset 0 0 0 2px var(--color-corona); }
+  @media (min-width: 600px) { .gate-table th, .gate-table td { padding-inline: 0.75rem; } }
+  .gate-table thead th.is-picked { border-radius: 0.75rem 0.75rem 0 0; }
+  .gate-table tbody tr:last-child td.is-picked { border-radius: 0 0 0.75rem 0.75rem; }
+  .gate-table tbody tr td.is-picked.is-clue { border-radius: 0.625rem; }
   @media (max-width: 379px) { .gate-table { font-size: 0.8125rem; } .gate-table th, .gate-table td { padding-inline: 0.125rem; } .gate-table tbody th { font-size: 0.75rem; } }
   .gate-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.625rem; }
   .gate-call { display: grid; place-items: center; min-height: 3.25rem; padding: 0.5rem; border: 2px solid var(--color-accent); border-radius: 999px; color: var(--color-accent); font-weight: 600; line-height: 1.3; text-align: center; cursor: pointer; transition: background-color 150ms, transform 150ms; }
@@ -265,7 +269,8 @@
   .gate-table.is-facts th, .gate-table.is-facts td { padding-block: 0.625rem; }
   .gate .pipeline { font-size: 16px; }
   .gate-picture { scroll-margin: 6rem 0 1rem; }
-  .pipeline .node-note { font-size: 14px; font-weight: 400; fill: var(--color-muted); }
+  .gate .pipeline .source text { font-weight: 600; font-size: 1.0625em; }
+  .pipeline .node-note { font-size: 15px; font-weight: 400; fill: var(--color-muted); }
   .pipeline .is-warning .node, .pipeline .is-warning .rim { stroke: var(--color-corona); stroke-width: 3; }
   .pipeline .is-warning .node-note, .pipeline .is-failed .node-note { fill: var(--color-corona); font-weight: 600; }
   .badge-back { fill: var(--color-accent); stroke: var(--color-paper); stroke-width: 2; stroke-linejoin: round; }
@@ -281,7 +286,9 @@
   .gate-fact { font-family: var(--font-display); font-size: 1.25rem; font-weight: 600; line-height: 1.3; text-wrap: balance; }
   @media (min-width: 900px) { .gate-result:not(:empty) { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr); align-items: start; } }
   .gate-foot { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  .gate-foot { align-items: center; column-gap: 1.5rem; }
   .gate-foot .pill { gap: 0.5rem; font-size: 0.875rem; }
+  .gate-more { display: inline-flex; align-items: center; min-height: 2.75rem; font-size: 0.875rem; font-weight: 600; color: var(--color-accent); text-decoration: underline; text-underline-offset: 0.3em; }
   .gate-foot svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
   /* the systems the data comes from are not buttons, so they carry no box */
   .gate .pipeline .source .node { fill: none; stroke: none; }
@@ -289,7 +296,7 @@
   @media (max-width: 379px) { .gate .pipeline { font-size: 19px; } .gate .pipeline .node-note { font-size: 17px; } }
   @media (min-width: 900px) {
     .gate { grid-template-columns: minmax(0, 12fr) minmax(0, 13fr); gap: 2rem 3rem; align-items: start; } .gate-after { grid-column: 1 / -1; }
-    .gate-picture { width: min(100%, 22rem); }
+    .gate-picture { width: min(100%, 24rem); }
   }
 
   .pipeline {
@@ -391,6 +398,7 @@
   .footer-links { display: flex; align-items: center; gap: 1.5rem; font-weight: 600; }
   .footer-links a { display: inline-flex; align-items: center; justify-content: center; gap: 0.25rem; min-height: 2.75rem; min-width: 2rem; }
   .footer-links a:hover { color: var(--color-accent); }
+  .footer-links a[href="#top"] { min-width: 2.75rem; margin-inline: -0.5rem -0.75rem; }
   @media (min-width: 900px) { .site-footer { display: grid; grid-template-columns: 1fr auto 1fr; } .footer-links { justify-self: end; } }
 
   .contact { display: grid; gap: 2rem; margin-top: 1rem; }
