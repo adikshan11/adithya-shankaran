@@ -1,5 +1,6 @@
-import Fresh from './components/Fresh';
+import Footer from './components/Footer';
 import Experience from './components/Experience';
+import ActivityTeaser from './components/ActivityTeaser';
 import AiUsage from './components/AiUsage';
 import Navigation from './components/Navigation';
 import PianoKeys from './components/PianoKeys';
@@ -13,15 +14,23 @@ import SocialLinks from './components/SocialLinks';
 import StatusBoard from './components/StatusBoard';
 import Toolkit from './components/Toolkit';
 import { profile } from './content';
+import CasePage from './pages/CasePage';
+import LabPage from './pages/LabPage';
+import type { Route } from './routes';
 
-export default function App() {
+export default function App({ path = '/' }: { path?: Route }) {
   return (
     <>
       <a href="#top" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60]">
         Skip to content
       </a>
-      <Navigation />
+      <Navigation path={path} />
       <main id="top" className="segment mx-auto max-w-[76rem] px-5 pt-28">
+        {path === '/lab' && <LabPage />}
+        {path === '/activity' && <AiUsage />}
+        {path === '/case/stuck-jobs' && <CasePage />}
+        {path === '/' && (
+          <>
         <section aria-labelledby="name-heading" className="hero">
           <div className="hero-title">
             <p className="text-base font-medium text-accent">{profile.role} at {profile.company}</p>
@@ -52,7 +61,7 @@ export default function App() {
         <Experience />
         <Principles />
         <Projects />
-        <AiUsage />
+        <ActivityTeaser />
         <Toolkit />
         <PianoRoom />
 
@@ -75,11 +84,10 @@ export default function App() {
             ))}
           </ul>
         </section>
+          </>
+        )}
       </main>
-      <footer className="segment mx-auto flex max-w-[76rem] flex-wrap justify-between gap-2 border-t border-line px-5 py-8 text-[13px] text-muted">
-        <span><Fresh text={() => `© ${new Date().getFullYear()} ${profile.name}`} /></span>
-        <span>{profile.location}</span>
-      </footer>
+      <Footer />
     </>
   );
 }

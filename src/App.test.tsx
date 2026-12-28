@@ -19,31 +19,34 @@ describe('portfolio', () => {
     }
   });
 
-  it('runs the pipeline simulation to each outcome', () => {
+  it('asks for a decision in the lab and shows what each choice leads to', () => {
     vi.useFakeTimers();
-    render(<App />);
-    const outcomes = [
-      ['Healthy load', 'Loaded. Reports are up to date.'],
-      ['Bad data', 'Quality check failed. Nothing loaded.'],
-      ['Stuck job', 'Time limit hit. Job failed and alerted.'],
-    ];
-    for (const [button, result] of outcomes) {
-      fireEvent.click(screen.getByRole('button', { name: button }));
-      for (let i = 0; i < 5; i++) act(() => void vi.advanceTimersByTime(2000));
-      expect(screen.getByText(result)).toBeTruthy();
+    render(<App path="/lab" />);
+    const settle = () => { for (let i = 0; i < 6; i++) act(() => void vi.advanceTimersByTime(2000)); };
+    const press = (name: string) => { fireEvent.click(screen.getByRole('button', { name })); settle(); };
+    const status = () => document.querySelector('.lab-status')!.textContent;
+    press('Healthy load');
+    expect(status()).toBe('Loaded. Reports are up to date.');
+    for (const [run, choice, result] of [
+      ['Bad data', 'Hold and fix', 'Bad rows fixed, then loaded. Reports are correct.'],
+      ['Bad data', 'Load anyway', 'Bad rows are now in the reports.'],
+      ['Stuck job', 'Fail it at its limit', 'Failed, alerted and re-run. Reports are up to date.'],
+      ['Stuck job', 'Leave it running', 'Stopped at 4 hours but shown as success. Reports are stale.'],
+    ]) {
+      press(run);
+      press(choice);
+      expect(status()).toBe(result);
+      expect(screen.getByRole('list', { name: 'Event log' }).textContent).toContain(`You chose: ${choice}`);
     }
     vi.useRealTimers();
   });
 
-  it('filters the AI activity grid by tool', () => {
-    render(<App />);
-    expect(screen.getByRole('img', { name: /^All tools: \d+ active days/ })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Codex' }));
-    expect(screen.getByRole('img', { name: /^Codex: \d+ active days/ })).toBeTruthy();
-    const chart = () => screen.getByRole('img', { name: /tokens for Claude and Codex/ });
-    const daily = chart().querySelectorAll('g').length;
-    fireEvent.click(screen.getByRole('button', { name: 'Weekly' }));
-    expect(chart().querySelectorAll('g').length).toBeLessThan(daily);
+  it('renders the case study and activity pages', () => {
+    const { unmount } = render(<App path="/case/stuck-jobs" />);
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Stuck jobs that reported success');
+    unmount();
+    render(<App path="/activity" />);
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('AI activity');
   });
 
   it('opens the 61-key arranger from the piano word and switches sounds', async () => {

@@ -12,11 +12,27 @@ const toReports = 'M200 460V506';
 const vessel = 'M200 322C300 322 320 332 320 391S300 460 200 460 80 450 80 391 100 322 200 322Z';
 const wave = 'M0 378q30-14 60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0V480H0Z';
 
-/* Steps: 1 extract, 2 process, 3 check, 4 load. A failing run stops at its own step. */
+/* Steps: 1 extract, 2 process, 3 check, 4 load. A failing run stops at its own step and asks what to do. */
 const scenarios = {
   healthy: { label: 'Healthy load', stops: 4, result: 'Loaded. Reports are up to date.' },
-  bad: { label: 'Bad data', stops: 3, result: 'Quality check failed. Nothing loaded.' },
-  stuck: { label: 'Stuck job', stops: 2, result: 'Time limit hit. Job failed and alerted.' },
+  bad: {
+    label: 'Bad data',
+    stops: 3,
+    result: 'Quality check failed. Nothing loaded yet.',
+    choices: [
+      { label: 'Hold and fix', good: true, result: 'Bad rows fixed, then loaded. Reports are correct.' },
+      { label: 'Load anyway', good: false, result: 'Bad rows are now in the reports.' },
+    ],
+  },
+  stuck: {
+    label: 'Stuck job',
+    stops: 2,
+    result: 'The job is still running.',
+    choices: [
+      { label: 'Fail it at its limit', good: true, result: 'Failed, alerted and re-run. Reports are up to date.' },
+      { label: 'Leave it running', good: false, result: 'Stopped at 4 hours but shown as success. Reports are stale.' },
+    ],
+  },
 } as const;
 type Scenario = keyof typeof scenarios;
 const running = ['Extracting', 'Processing', 'Checking quality', 'Loading'];
@@ -40,34 +56,54 @@ function Node({ x, y, width, label, state = '' }: { x: number; y: number; width:
   );
 }
 
-export default function Pipeline() {
-  const [run, setRun] = useState<{ scenario: Scenario; step: number; id: number } | null>(null);
-  const stops = run ? scenarios[run.scenario].stops : 4;
+type Run = { scenario: Scenario; step: number; id: number; choice?: number; log: string[] };
+
+export default function Pipeline({ lab = false }: { lab?: boolean }) {
+  const [run, setRun] = useState<Run | null>(null);
+  const info = run && scenarios[run.scenario];
+  const choice = info && 'choices' in info && run.choice !== undefined ? info.choices[run.choice] : null;
+  // A good fix carries the run through to the reports; loading bad rows does too, but leaves them marked.
+  const stops = !run ? 4 : choice && (choice.good || run.scenario === 'bad') ? 4 : scenarios[run.scenario].stops;
   const done = run !== null && run.step > stops;
 
   useEffect(() => {
     if (!run || done) return;
-    // A stuck job stays longer on its last step while the time limit fills.
-    const wait = run.scenario === 'stuck' && run.step === stops ? STEP_MS * 2 : STEP_MS;
-    const timer = setTimeout(() => setRun({ ...run, step: run.step + 1 }), wait);
+    const timer = setTimeout(() => {
+      const next = run.step + 1;
+      const line = next > stops ? (choice ? choice.result : scenarios[run.scenario].result) : running[next - 1];
+      setRun({ ...run, step: next, log: [...run.log, line] });
+    }, run.scenario === 'stuck' && run.step === 2 && !choice ? STEP_MS * 2 : STEP_MS);
     return () => clearTimeout(timer);
-  }, [run, done, stops]);
+  }, [run, done, stops, choice]);
 
+  const calm = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const start = (scenario: Scenario) => {
-    const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    setRun({ scenario, step: calm ? scenarios[scenario].stops + 1 : 1, id: (run?.id ?? 0) + 1 });
+    const last = scenarios[scenario].stops;
+    const skipped = calm() ? [...running.slice(0, last), scenarios[scenario].result] : [running[0]];
+    setRun({ scenario, step: calm() ? last + 1 : 1, id: (run?.id ?? 0) + 1, log: skipped });
+  };
+  const decide = (index: number) => {
+    if (!run || !info || !('choices' in info)) return;
+    const picked = info.choices[index];
+    const through = picked.good || run.scenario === 'bad';
+    // Loading carries on from the step that stopped; leaving a stuck job changes nothing but the outcome.
+    const step = !through ? run.step : calm() ? 5 : scenarios[run.scenario].stops;
+    const log = [...run.log, `You chose: ${picked.label}`, ...(!through || calm() ? [picked.result] : [])];
+    setRun({ ...run, choice: index, step, log });
   };
 
-  const reached = (step: number) => !run || (run.step >= step && stops >= step);
-  const failed = done && run.scenario !== 'healthy';
+  const bad = done && run.scenario !== 'healthy' && !choice?.good;
   const state = (step: number) => {
     if (!run) return '';
-    if (failed && step === stops) return 'is-failed';
-    return reached(step) ? 'is-on' : 'is-idle';
+    if (bad && step === (choice && run.scenario === 'bad' ? 4 : stops)) return 'is-failed';
+    return run.step >= step && stops >= step ? 'is-on' : 'is-idle';
   };
+  const reached = (step: number) => !run || (run.step >= step && stops >= step);
+  const failed = bad;
+  const asking = done && info && 'choices' in info && !choice;
 
   return (
-    <div className="lab">
+    <div className={lab ? 'lab is-page' : 'lab'}>
       <svg className={failed ? 'pipeline is-stopped' : 'pipeline'} viewBox="0 0 400 548" role="img" aria-label={`${sources.join(', ')} flow through Dataproc and a quality check into BigQuery, then into sales and demand reports`}>
         {sources.map((name, i) => (
           <g key={name} className="source">
@@ -77,7 +113,7 @@ export default function Pipeline() {
         ))}
         <Pipe d={toCheck} on={reached(3)} />
         <Node x={200} y={170} width={128} label="Dataproc" state={state(2)} />
-        {run?.scenario === 'stuck' && run.step >= 2 && <rect key={run.id} className={failed ? 'limit is-failed' : 'limit'} x="128" y="162" width="144" height="54" rx="27" pathLength={100} />}
+        {run?.scenario === 'stuck' && run.step >= 2 && !choice?.good && <rect key={run.id} className={failed ? 'limit is-failed' : 'limit'} x="128" y="162" width="144" height="54" rx="27" pathLength={100} />}
         <Pipe d={toStore} on={reached(4)} delay={-0.6} />
         <Node x={200} y={240} width={168} label="Quality check" state={state(3)} />
         <g className={state(4)}>
@@ -94,16 +130,34 @@ export default function Pipeline() {
         <Pipe d={toReports} on={reached(4)} delay={-1} />
         <Node x={200} y={506} width={248} label="Sales and demand reports" state={state(4)} />
       </svg>
-      <div className="lab-controls" role="group" aria-label="Run the pipeline">
-        {(Object.keys(scenarios) as Scenario[]).map((key) => (
-          <button key={key} type="button" className="pill" aria-pressed={run?.scenario === key} onClick={() => start(key)}>
-            {scenarios[key].label}
-          </button>
-        ))}
-      </div>
-      <p className={failed ? 'lab-status is-failed' : 'lab-status'} aria-live="polite">
-        {!run ? '' : done ? scenarios[run.scenario].result : `${running[run.step - 1]}…`}
-      </p>
+      {lab ? (
+        <div className="lab-panel">
+          <div className="lab-controls" role="group" aria-label="Run the pipeline">
+            {(Object.keys(scenarios) as Scenario[]).map((key) => (
+              <button key={key} type="button" className="pill" aria-pressed={run?.scenario === key} onClick={() => start(key)}>
+                {scenarios[key].label}
+              </button>
+            ))}
+          </div>
+          <p className={failed ? 'lab-status is-failed' : 'lab-status'} aria-live="polite">
+            {!run ? '' : done ? (choice ? choice.result : scenarios[run.scenario].result) : `${running[run.step - 1]}…`}
+          </p>
+          {asking && (
+            <div className="lab-controls" role="group" aria-label="Your call">
+              {info.choices.map((option, index) => (
+                <button key={option.label} type="button" className="pill lab-choice" onClick={() => decide(index)}>{option.label}</button>
+              ))}
+            </div>
+          )}
+          {run && (
+            <ol className="lab-log" aria-label="Event log">
+              {run.log.map((line, index) => <li key={`${run.id}-${index}`}>{line}</li>)}
+            </ol>
+          )}
+        </div>
+      ) : (
+        <p className="lab-open"><a className="pill" href="/lab">Open the lab</a></p>
+      )}
     </div>
   );
 }

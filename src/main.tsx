@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import App from './App';
+import { routes, toRoute } from './routes';
 import './styles.css';
 
 // The liquid-glass refraction redraws an SVG displacement filter on every scroll frame. Desktop GPUs handle it;
@@ -10,10 +11,12 @@ if (brands?.some((entry) => entry.brand === 'Chromium') && matchMedia('(hover: h
   document.documentElement.classList.add('refract');
 }
 
+const path = toRoute(location.pathname);
+document.title = routes[path].title;
 const root = document.getElementById('root')!;
 const app = (
   <StrictMode>
-    <App />
+    <App path={path} />
   </StrictMode>
 );
 

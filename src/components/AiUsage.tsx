@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import type { CSSProperties } from 'react';
-import SectionHeading from './SectionHeading';
 import TokenChart from './TokenChart';
 import usage from '../ai-usage.json';
 
@@ -58,7 +57,7 @@ export default function AiUsage() {
 
   return (
     <section id="ai-usage" aria-labelledby="ai-usage-heading" className="py-8">
-      <SectionHeading id="ai-usage-heading" mark="mirror" title="AI activity" />
+      <h1 id="ai-usage-heading" className="page-title">AI activity</h1>
       <dl className="usage-stats">
         <div><dt>Claude and Codex tokens, cache included</dt><dd>{compact.format(total)}</dd></div>
         <div><dt>Active days</dt><dd>{recorded.length}</dd></div>
