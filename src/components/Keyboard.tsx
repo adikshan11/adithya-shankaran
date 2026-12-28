@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { warmAudio } from '../piano/audioPrime';
 import { PC_KEYS, PC_KEY_OFFSET } from '../piano/pcKeys';
 import { writePlayed } from '../useSound';
 import type { Arranger } from '../piano/arranger';
@@ -13,8 +14,9 @@ const hint = (midi: number) => {
   return found[midi < 72 ? 0 : found.length - 1]?.[2];
 };
 
-// The sound engine is the full piano's own, fetched only when someone reaches for the keys.
-const load = () => import('../piano/arranger');
+// The sound engine is the full piano's own, fetched when the keys come near the screen.
+let sound: typeof import('../piano/arranger') | undefined;
+const load = () => import('../piano/arranger').then((loaded) => (sound = loaded));
 
 /* A playable keyboard on the page itself. Every press sounds and is written on the stave above. */
 export default function Keyboard() {
@@ -24,8 +26,7 @@ export default function Keyboard() {
   const [down, setDown] = useState<ReadonlySet<number>>(new Set());
   const [tab, setTab] = useState(60);
 
-  const ready = async () => {
-    const { Arranger } = await load();
+  const start = ({ Arranger }: NonNullable<typeof sound>) => {
     if (!engine.current) {
       engine.current = new Arranger();
       engine.current.unlockAudio();
@@ -33,7 +34,38 @@ export default function Keyboard() {
     }
     return engine.current;
   };
-  const warm = () => void load().then((loaded) => loaded.prefetchGrand(5));
+  const warm = () => void load().then((loaded) => loaded.prefetchGrand(8));
+  // A mouse or keyboard arriving on the keys: start the audio hardware too, which can take a quarter of a second.
+  const reach = () => {
+    if (!engine.current) warmAudio();
+    warm();
+  };
+
+  // The engine and the middle notes are downloaded as the visitor scrolls towards the keys, so the first press is
+  // already the piano. A visitor who never gets here downloads neither.
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') return;
+    const near = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        near.disconnect();
+        if ((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return;
+        warm();
+      },
+      { rootMargin: '600px' },
+    );
+    near.observe(root.current!);
+    return () => near.disconnect();
+  }, []);
+
+  const sing = (piano: import('../piano/arranger').Arranger, midi: number) => {
+    const play = () => {
+      piano.noteOn(midi);
+      if (!held.current.has(midi)) window.setTimeout(() => piano.noteOff(midi), 350); // let go before it sounded
+    };
+    if (piano.canSample('salamander', midi)) play();
+    else void piano.whenSampled('salamander', midi).then(() => engine.current === piano && play());
+  };
 
   const on = (midi: number) => {
     held.current.set(midi, (held.current.get(midi) ?? 0) + 1);
@@ -44,14 +76,12 @@ export default function Keyboard() {
       const box = key.getBoundingClientRect();
       writePlayed(layer, midi, box.left + box.width / 2 - layer.ownerSVGElement!.getBoundingClientRect().left);
     }
+    // Made here, inside the press, whenever the engine is already downloaded: browsers only start audio from a gesture.
     if (engine.current) {
       engine.current.unlockAudio();
-      engine.current.noteOn(midi);
-    } else
-      void ready().then((piano) => {
-        piano.noteOn(midi);
-        if (!held.current.has(midi)) window.setTimeout(() => piano.noteOff(midi), 350); // let go before it loaded
-      });
+      sing(engine.current, midi);
+    } else if (sound) sing(start(sound), midi);
+    else void load().then((loaded) => sing(start(loaded), midi));
   };
   const off = (midi: number) => {
     const count = held.current.get(midi);
@@ -110,7 +140,13 @@ export default function Keyboard() {
     engine.current?.releaseAll();
   };
 
-  useEffect(() => () => engine.current?.dispose(), []);
+  useEffect(
+    () => () => {
+      engine.current?.dispose();
+      engine.current = null;
+    },
+    [],
+  );
 
   const key = (midi: number, kind: 'white' | 'black') => (
     <button
@@ -119,13 +155,13 @@ export default function Keyboard() {
       data-midi={midi}
       aria-label={label(midi)}
       tabIndex={midi === tab ? 0 : -1}
-      onFocus={() => (setTab(midi), warm())}
+      onFocus={() => (setTab(midi), reach())}
       onPointerDown={(event: PointerEvent<HTMLButtonElement>) => {
         if (event.button !== 0) return;
         event.currentTarget.releasePointerCapture?.(event.pointerId);
         press(event.pointerId, midi);
       }}
-      onPointerEnter={(event) => (pointers.current.has(event.pointerId) ? press(event.pointerId, midi) : warm())}
+      onPointerEnter={(event) => (pointers.current.has(event.pointerId) ? press(event.pointerId, midi) : reach())}
       onPointerUp={(event) => (engine.current?.unlockAudio(), release(event.pointerId))}
       onPointerCancel={(event) => release(event.pointerId)}
       // a screen reader "activates" a key with a click that has no pointer behind it

@@ -103,3 +103,32 @@ test('a failed or missing track leaves no broken card', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Off the clock' })).toBeVisible();
   await expect(page.locator('.spotify-note a, .note-card')).toHaveCount(0);
 });
+
+test('the first note on the small keyboard is the piano, without a wait', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.heard = [];
+    // only what sounds a note: a recording longer than a second, or a tone at a note's pitch (not the start-up vibrato)
+    const listen = (type, node, isNote) => {
+      const start = type.prototype.start;
+      type.prototype.start = function (...args) {
+        if (isNote(this)) window.heard.push({ node, at: performance.now() });
+        return start.apply(this, args);
+      };
+    };
+    listen(AudioBufferSourceNode, 'sample', (source) => source.buffer?.duration > 1);
+    listen(OscillatorNode, 'synth', (tone) => tone.frequency.value > 100);
+  });
+  await open(page, pages.home);
+  await page.locator('.kb').scrollIntoViewIfNeeded();
+  await page.waitForLoadState('networkidle');
+  // a mouse rests on a key for a moment before it clicks
+  await page.locator('.kb [data-midi="60"]').hover();
+  await page.waitForTimeout(600);
+  await page.evaluate(() => (window.pressed = performance.now()));
+  await page.locator('.kb [data-midi="60"]').click();
+  await expect.poll(() => page.evaluate(() => window.heard.length)).toBeGreaterThan(0);
+  const first = await page.evaluate(() => ({ node: window.heard[0].node, ms: window.heard[0].at - window.pressed }));
+  expect(first.node).toBe('sample');
+  expect(first.ms).toBeLessThan(300);
+  console.log(`first note after ${Math.round(first.ms)} ms`);
+});

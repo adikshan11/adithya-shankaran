@@ -88,9 +88,18 @@ const BANKS: Record<string, Bank> = {
 
 // Download the grand piano's notes nearest middle C into the browser cache before the piano is opened, so opening it
 // only has to decode them. No AudioContext is needed for this.
+const fetched = new Map<string, Promise<ArrayBuffer>>(); // downloaded ahead, waiting to be decoded
+const download = (url: string) => fetch(url).then((response) => response.arrayBuffer());
+
 export function prefetchGrand(count = 3) {
   const nearest = [...salamanderFiles].sort((a, b) => Math.abs(a[1] - 62) - Math.abs(b[1] - 62)).slice(0, count);
-  for (const [file] of nearest) void fetch(`/samples/salamander/${file}.mp3`).catch(() => undefined);
+  for (const [file] of nearest) {
+    const url = `/samples/salamander/${file}.mp3`;
+    if (fetched.has(url)) continue;
+    const bytes = download(url);
+    fetched.set(url, bytes);
+    bytes.catch(() => fetched.delete(url));
+  }
 }
 
 
@@ -648,8 +657,10 @@ export class Arranger {
         while (performance.now() < this.loadPausedUntil) await new Promise((resolve) => setTimeout(resolve, 100));
         const [file, midi] = next;
         try {
-          const response = await fetch(`${bank.path}${file}.mp3`);
-          const buffer = await ctx.decodeAudioData(await response.arrayBuffer());
+          const url = `${bank.path}${file}.mp3`;
+          const bytes = fetched.get(url) ?? download(url);
+          fetched.delete(url); // decoding takes the bytes, so they are used once
+          const buffer = await ctx.decodeAudioData(await bytes);
           buffers.set(midi, buffer);
           if (!this.loudness.has(bankId)) this.loudness.set(bankId, loudnessGain(buffer));
         } catch {
@@ -686,6 +697,24 @@ export class Arranger {
       };
       check();
       void all.then(() => resolve());
+    });
+  }
+
+  // True once a recording close to this pitch is decoded (they are three semitones apart), so it plays as itself.
+  canSample(bankId: string, pitch: number) {
+    return [...(this.banks.get(bankId)?.keys() ?? [])].some((midi) => Math.abs(midi - pitch) <= 2);
+  }
+
+  // Resolves when it can, or after `limit` ms, so a press on a slow line still sounds.
+  whenSampled(bankId: string, pitch: number, limit = 1500) {
+    void this.load(bankId);
+    const until = performance.now() + limit;
+    return new Promise<void>((resolve) => {
+      const check = () => {
+        if (this.canSample(bankId, pitch) || this.ready.has(bankId) || !this.ctx || performance.now() > until) resolve();
+        else setTimeout(check, 10);
+      };
+      check();
     });
   }
 
