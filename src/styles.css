@@ -608,6 +608,10 @@
     scrollbar-width: none;
   }
   .rail[data-free] { scroll-snap-type: none; }
+  .rail { mask-image: linear-gradient(to right, var(--before, #000), #000 48px, #000 calc(100% - 48px), var(--after, #000)); }
+  .rail[data-before] { --before: transparent; }
+  .rail[data-after] { --after: transparent; }
+  .rail:focus-visible { mask-image: none; } /* the focus ring stays whole */
   .rail::-webkit-scrollbar { display: none; }
   .rail > * { scroll-snap-align: start; }
 

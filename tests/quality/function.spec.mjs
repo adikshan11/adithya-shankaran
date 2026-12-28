@@ -190,6 +190,16 @@ test('the curtain stays shut until the large piano is ready, then parts', async 
   await expect.poll(covered, { timeout: 20_000 }).toBeLessThan(0.5);
 });
 
+test('the rules row fades only on the side with more cards', async ({ page }) => {
+  await open(page, pages.home);
+  const rail = page.locator('.rail');
+  await rail.scrollIntoViewIfNeeded();
+  const sides = () => rail.evaluate((row) => [row.hasAttribute('data-before'), row.hasAttribute('data-after')]);
+  await expect.poll(sides).toEqual([false, true]);
+  await rail.evaluate((row) => row.scrollTo({ left: row.scrollWidth, behavior: 'instant' }));
+  await expect.poll(sides).toEqual([true, false]);
+});
+
 test('the rules slider rests at the start and follows the drag', async ({ page }) => {
   for (const width of [1440, 390]) {
     await open(page, pages.home, { width });

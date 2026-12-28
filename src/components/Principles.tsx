@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { metrics, principles } from '../content';
 import Rich from './Rich';
 import SectionHeading from './SectionHeading';
@@ -10,6 +10,20 @@ export default function Principles() {
   // Cards snap into place when swiped or wheeled. While the slider drives, they must not: snapping pulls the thumb
   // away from the pointer.
   const snap = (on: boolean) => () => void rail.current!.toggleAttribute('data-free', !on);
+
+  // the side with more cards to scroll to fades out, so a cut card reads as "more this way"
+  const fade = () => {
+    const row = rail.current!;
+    row.toggleAttribute('data-before', row.scrollLeft > 1);
+    row.toggleAttribute('data-after', row.scrollLeft < room() - 1);
+  };
+  useEffect(() => {
+    fade();
+    if (typeof ResizeObserver === 'undefined') return;
+    const sized = new ResizeObserver(fade);
+    sized.observe(rail.current!);
+    return () => sized.disconnect();
+  }, []);
 
   return (
     <section id="principles" aria-labelledby="principles-heading" className="py-8">
@@ -34,6 +48,7 @@ export default function Principles() {
         onWheel={snap(true)}
         onKeyDown={snap(true)}
         onScroll={() => {
+          fade();
           // while the slider drives, it leads: writing the rounded scroll position back would nudge the thumb
           if (!rail.current!.hasAttribute('data-free')) slider.current!.value = String(room() ? (rail.current!.scrollLeft / room()) * 100 : 0);
         }}
