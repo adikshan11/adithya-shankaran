@@ -143,3 +143,30 @@ test('the full piano’s status line names the chosen sound, and one note reads 
   await page.keyboard.press('z');
   await expect(page.locator('.pa-sheet-hint').first()).toHaveText('1 note written');
 });
+
+test('keys across the whole large piano sound like the piano as soon as it opens', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.heard = [];
+    const listen = (type, node, isNote) => {
+      const start = type.prototype.start;
+      type.prototype.start = function (...args) {
+        if (isNote(this)) window.heard.push(node);
+        return start.apply(this, args);
+      };
+    };
+    listen(AudioBufferSourceNode, 'piano', (source) => source.buffer?.duration > 3); // the grand's recordings
+    listen(OscillatorNode, 'synth', (tone) => tone.type === 'triangle' && tone.frequency.value > 30);
+  });
+  await open(page, '/?piano=1');
+  await page.locator('[aria-controls="piano-stage"]').click();
+  await page.locator('.pa-tear.pa-go').first().waitFor({ state: 'attached' });
+  for (const key of [36, 41, 48, 60, 72, 84, 91, 96]) {
+    const note = page.locator(`#piano-stage [data-key="${key}"]`).first();
+    const box = await note.boundingBox();
+    await page.evaluate(() => (window.heard = []));
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height * 0.85);
+    await page.mouse.down();
+    await expect.poll(() => page.evaluate(() => window.heard[0]), { message: `key ${key}` }).toBe('piano');
+    await page.mouse.up();
+  }
+});

@@ -602,7 +602,7 @@ function PianoInstrument({ onReady }: { onReady?: () => void }) {
       setTimeout(() => setBeat(false), 90);
       refresh();
     };
-    // Tell the stage the instrument is ready once the grand piano's middle notes have loaded (the 3 nearest middle C; the rest stream in while you play), or after 1.5 s at most.
+    // Tell the stage the instrument is ready once a spread of the grand piano's recordings has loaded (the rest stream in while you play), or after 1.5 s at most.
     let told = false;
     const ready = () => {
       if (told) return;
@@ -616,7 +616,7 @@ function PianoInstrument({ onReady }: { onReady?: () => void }) {
     const fallback = setTimeout(ready, 1500);
     const curtainGo = () => arranger.pauseLoading(2800); // the curtain moves for 2.6 s
     window.addEventListener('pa-curtain-go', curtainGo);
-    void arranger.loadFirst('salamander', 3).then(ready);
+    void arranger.loadSpread('salamander').then(ready);
     arranger.chime();
     const greeting = `${arranger.sound.name} ready. Tap the screen to choose sounds, styles and songs.`;
     setMessage(greeting);

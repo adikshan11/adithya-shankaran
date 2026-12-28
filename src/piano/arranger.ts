@@ -91,9 +91,16 @@ const BANKS: Record<string, Bank> = {
 const fetched = new Map<string, Promise<ArrayBuffer>>(); // downloaded ahead, waiting to be decoded
 const download = (url: string) => fetch(url).then((response) => response.arrayBuffer());
 
-export function prefetchGrand(count = 3) {
-  const nearest = [...salamanderFiles].sort((a, b) => Math.abs(a[1] - 62) - Math.abs(b[1] - 62)).slice(0, count);
-  for (const [file] of nearest) {
+// A recording reaches seven semitones either way, so these five (F♯2 to F♯6) make every key of the 61 sound like
+// the piano while the rest are still arriving.
+const SPREAD = [42, 54, 66, 78, 90];
+
+// Without a count: the spread, for the large piano. With one: that many around middle C, for the small keyboard.
+export function prefetchGrand(count?: number) {
+  const wanted = count
+    ? [...salamanderFiles].sort((a, b) => Math.abs(a[1] - 62) - Math.abs(b[1] - 62)).slice(0, count)
+    : salamanderFiles.filter(([, midi]) => SPREAD.includes(midi));
+  for (const [file] of wanted) {
     const url = `/samples/salamander/${file}.mp3`;
     if (fetched.has(url)) continue;
     const bytes = download(url);
@@ -649,7 +656,10 @@ export class Arranger {
     const bank = BANKS[bankId];
     const buffers = new Map<number, AudioBuffer>();
     this.banks.set(bankId, buffers);
-    const queue = [...bank.files].sort((a, b) => Math.abs(a[1] - 62) - Math.abs(b[1] - 62));
+    // Already downloaded first, then a spread across the keyboard, then outwards from middle C.
+    const rank = ([file, midi]: (typeof bank.files)[number]) =>
+      (fetched.has(`${bank.path}${file}.mp3`) ? 0 : 2000) + (SPREAD.includes(midi) ? 0 : 1000) + Math.abs(midi - 62);
+    const queue = [...bank.files].sort((a, b) => rank(a) - rank(b));
     const total = queue.length;
     let done = 0;
     const worker = async () => {
@@ -687,12 +697,12 @@ export class Arranger {
     this.loadPausedUntil = performance.now() + ms;
   }
 
-  // Resolves when `count` samples of a bank have decoded (they load nearest middle C first), or the bank is done.
-  loadFirst(bankId: string, count = 8) {
+  // Resolves when the spread of recordings has decoded, so any key sounds like itself, or the bank is done.
+  loadSpread(bankId: string) {
     const all = this.load(bankId);
     return new Promise<void>((resolve) => {
       const check = () => {
-        if (this.ready.has(bankId) || (this.banks.get(bankId)?.size ?? 0) >= count || !this.ctx) resolve();
+        if (this.ready.has(bankId) || SPREAD.every((midi) => this.banks.get(bankId)?.has(midi)) || !this.ctx) resolve();
         else setTimeout(check, 40);
       };
       check();
