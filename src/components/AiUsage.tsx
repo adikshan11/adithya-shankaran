@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type { CSSProperties } from 'react';
 import SectionHeading from './SectionHeading';
 import usage from '../ai-usage.json';
 
@@ -71,12 +72,12 @@ export default function AiUsage() {
         </div>
         <div className="usage-board">
           <div className="usage-months" aria-hidden="true">
-            {months.map((month) => <span key={month.week} style={{ gridColumnStart: month.week + 1 }}>{month.label}</span>)}
+            {months.map((month) => <span key={month.week} className={month.week < 13 ? 'is-older' : undefined} style={{ '--week': month.week + 1 } as CSSProperties}>{month.label}</span>)}
           </div>
           <div className="usage-weekdays" aria-hidden="true"><span>Mon</span><span>Wed</span><span>Fri</span></div>
           <div className="usage-grid" role="img" aria-label={`${view === 'all' ? 'All tools' : names[view]}: ${shown} active days up to ${short(time(usage.updated))}`}>
-            {cells.map((at) => (
-              <i key={at} className={at < recorded[0] ? 'is-blank' : `is-${level(byDay.get(at) ?? {})}`} title={describe(at, byDay.get(at))} />
+            {cells.map((at, i) => (
+              <i key={at} className={`${at < recorded[0] ? 'is-blank' : `is-${level(byDay.get(at) ?? {})}`}${i < 13 * 7 ? ' is-older' : ''}`} title={describe(at, byDay.get(at))} />
             ))}
           </div>
         </div>

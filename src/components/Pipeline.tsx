@@ -102,7 +102,7 @@ export default function Pipeline() {
         ))}
       </div>
       <p className={failed ? 'lab-status is-failed' : 'lab-status'} aria-live="polite">
-        {!run ? 'Simulation: pick a run.' : done ? scenarios[run.scenario].result : `${running[run.step - 1]}…`}
+        {!run ? '' : done ? scenarios[run.scenario].result : `${running[run.step - 1]}…`}
       </p>
     </div>
   );

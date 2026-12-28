@@ -86,7 +86,7 @@ export default function PianoRoom() {
         <span className="grade" aria-hidden="true">8</span>
         <div className="min-w-0 flex-1 basis-64">
           <p className="font-semibold text-ink">Grade 8 in Electronic Keyboard, Trinity Guildhall (Trinity College London)</p>
-          <p className="mt-1 text-sm text-muted">Earned while learning piano as a child. Open the stage to play an arranger keyboard.</p>
+          <p className="mt-1 text-sm text-muted">Earned while learning piano as a child.</p>
         </div>
         <button
           ref={trigger}
