@@ -370,15 +370,13 @@
   .stave > * { grid-area: 1 / 1; }
   .stave-lines { justify-self: stretch; overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
   .stave-lines svg { display: block; max-width: none; fill: none; stroke: var(--color-accent); stroke-width: 1.5; opacity: 0.7; animation: stave 6s linear infinite; }
-  /* Playing: each line swells a beat after the one above it. A note moves exactly as far as the crest it sits on. */
+  /* Playing: each line swells a beat after the one above it. */
   .stave-line { transform-box: fill-box; transform-origin: center; vector-effect: non-scaling-stroke; }
   .stave.is-playing svg .stave-line { animation: swell 0.9s ease-in-out infinite alternate; }
   .stave-line:nth-of-type(2) { animation-delay: -0.15s !important; }
   .stave-line:nth-of-type(3) { animation-delay: -0.3s !important; }
   .stave-line:nth-of-type(4) { animation-delay: -0.45s !important; }
   .stave-line:nth-of-type(5) { animation-delay: -0.6s !important; }
-  .stave.is-playing .note-ride { animation: ride-high 0.9s -0.15s ease-in-out infinite alternate; }
-  .stave.is-playing .stave-note:nth-of-type(even) .note-ride { animation: ride-low 0.9s -0.45s ease-in-out infinite alternate; }
   /* No box: the lines part around the track, like water around a stone. */
   .spotify-note { position: relative; z-index: 1; display: flex; align-items: center; gap: 0.875rem; max-width: min(100%, 24rem); min-width: 0; text-align: left; cursor: pointer; animation: bob 6s ease-in-out infinite; }
   .spotify-art { position: relative; flex: none; display: grid; place-items: center; width: 3.5rem; height: 3.5rem; overflow: hidden; border-radius: 34%; corner-shape: squircle; background: var(--color-accent); }
@@ -406,6 +404,9 @@
   .spotify-actions > *:hover { color: var(--color-corona); transform: translateY(-2px); }
   .spotify-actions svg { width: 1.25rem; height: 1.25rem; }
   .stave-note { fill: var(--color-corona); stroke: var(--color-corona); stroke-width: 2; }
+  .stave-note .sharp { stroke-width: 1.5; fill: none; }
+  /* While the preview plays the strip holds still, so each note stays on the line it was written on. */
+  .stave.is-sounding .stave-lines svg { animation: none; opacity: 1; }
   .pipeline .store { font-family: var(--font-display); font-size: 25px; }
   .pipeline g { transition: opacity 300ms; }
   .pipeline .is-idle { opacity: 0.4; }
@@ -586,8 +587,6 @@
 @keyframes bob { 50% { transform: translateY(-6px); } }
 @keyframes stave { to { transform: translateX(-240px); } }
 @keyframes swell { from { transform: scaleY(0.6); } to { transform: scaleY(1.7); } }
-@keyframes ride-high { from { transform: translateY(3.2px); } to { transform: translateY(-5.6px); } }
-@keyframes ride-low { from { transform: translateY(-3.2px); } to { transform: translateY(5.6px); } }
 @keyframes slosh { to { rotate: 360deg; } }
 @keyframes to-moon {
   from { transform: translate(20px, -20px); }
@@ -635,7 +634,6 @@
 
   .stave-lines svg,
   .stave.is-playing svg .stave-line,
-  .stave.is-playing .note-ride,
   .spotify-note,
   .water,
   .liquid-water,
