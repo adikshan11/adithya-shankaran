@@ -81,10 +81,10 @@ function velocityOf(event: ReactPointerEvent<HTMLElement>) {
   return Math.min(1, Math.max(0.25, 0.3 + depth * 0.75));
 }
 
-type KeysProps = { arranger: Arranger; pressed: Set<number>; showLetters: boolean; pcBase: number; pointerDown: { current: boolean }; splitShown: boolean; targets: Set<number> };
+type KeysProps = { arranger: Arranger; pressed: Set<number>; showLetters: boolean; showNames: boolean; pcBase: number; pointerDown: { current: boolean }; splitShown: boolean; targets: Set<number> };
 
 // The 61 keys, drawn only when a key goes up or down, the letters are toggled, or the computer-key range moves.
-const Keys = memo(function Keys({ arranger, pressed, showLetters, pcBase, pointerDown, splitShown, targets }: KeysProps) {
+const Keys = memo(function Keys({ arranger, pressed, showLetters, showNames, pcBase, pointerDown, splitShown, targets }: KeysProps) {
   // One letter per key; when a second computer key plays the same note, the main letter gets a * instead of both.
   const labelFor = new Map<number, string>();
   for (const [code, offset, label] of PC_KEYS) {
@@ -146,10 +146,11 @@ const Keys = memo(function Keys({ arranger, pressed, showLetters, pcBase, pointe
                   {labelFor.get(key)!.endsWith('*') && <sup className="pa-key-star" data-t="*" />}
                 </span>
               )}
+              {/* names are a learning aid: off, only each C stays marked, faintly, to find your place */}
               {black ? (
-                <span className={`pa-key-note pa-note-sharp pa-sharp-${NOTE_LETTERS[(key - 1) % 12]}`} data-t={SHARP_NAMES[key % 12]} />
+                showNames && <span className={`pa-key-note pa-note-sharp pa-sharp-${NOTE_LETTERS[(key - 1) % 12]}`} data-t={SHARP_NAMES[key % 12]} />
               ) : (
-                <span className={`pa-key-note pa-note-${NOTE_LETTERS[key % 12]}`} data-t={key % 12 === 0 ? keyName(key) : NOTE_LETTERS[key % 12]} />
+                (showNames || key % 12 === 0) && <span className={`pa-key-note ${showNames ? `pa-note-${NOTE_LETTERS[key % 12]}` : 'pa-note-plain'}`} data-t={key % 12 === 0 ? keyName(key) : NOTE_LETTERS[key % 12]} />
               )}
             </span>
           </button>
@@ -377,6 +378,7 @@ function PianoInstrument({ onReady }: { onReady?: () => void }) {
   const [message, setMessage] = useState('');
   const [beat, setBeat] = useState(false);
   const [showLetters, setShowLetters] = useState(false);
+  const [showNames, setShowNames] = useState(false);
   const stick = useRef<HTMLSpanElement>(null);
   const joyBox = useRef<HTMLDivElement>(null);
   const [pcBase, setPcBase] = useState(48);
@@ -1518,6 +1520,7 @@ function PianoInstrument({ onReady }: { onReady?: () => void }) {
               <span className="pa-label">Connect</span>
               <div className="pa-ctl-row">
             <PanelButton label="MIDI" active={Boolean(midiDevices?.length)} onClick={() => void toggleMidi()} />
+            <PanelButton label="Notes" active={showNames} onClick={() => setShowNames((value) => !value)} />
             <PanelButton label="PC keys" className="pa-btn-pckeys" active={showLetters} onClick={() => setShowLetters((value) => !value)} />
             <PanelButton label="Help" className="pa-btn-help" active={helpOpen} onClick={() => setHelpOpen(true)} />
               </div>
@@ -1674,7 +1677,7 @@ function PianoInstrument({ onReady }: { onReady?: () => void }) {
           </div>
           <div className="pa-keybed-wrap">
             <div className="pa-keybed" ref={scroller}>
-              <Keys arranger={arranger} pressed={pressed} showLetters={showLetters} pcBase={pcBase} pointerDown={pointerDown} splitShown={arranger.running && arranger.split} targets={targets} />
+              <Keys arranger={arranger} pressed={pressed} showLetters={showLetters} showNames={showNames} pcBase={pcBase} pointerDown={pointerDown} splitShown={arranger.running && arranger.split} targets={targets} />
             </div>
             {edges.left && <button type="button" className="pa-edge pa-edge-left" aria-label="Show lower keys" onClick={() => scrollKeys(-1)}>‹</button>}
             {edges.right && <button type="button" className="pa-edge pa-edge-right" aria-label="Show higher keys" onClick={() => scrollKeys(1)}>›</button>}
@@ -1685,7 +1688,7 @@ function PianoInstrument({ onReady }: { onReady?: () => void }) {
         <div className="pa-keyrow2" role="group" aria-label="Upper keyboard">
           <div className="pa-keybed-wrap">
             <div className="pa-keybed" ref={scroller2}>
-              <Keys arranger={arranger} pressed={pressed} showLetters={showLetters} pcBase={pcBase} pointerDown={pointerDown} splitShown={false} targets={targets} />
+              <Keys arranger={arranger} pressed={pressed} showLetters={showLetters} showNames={showNames} pcBase={pcBase} pointerDown={pointerDown} splitShown={false} targets={targets} />
             </div>
             <button type="button" className="pa-edge pa-edge-left" aria-label="Upper keyboard: lower keys" onClick={() => scroller2.current?.scrollBy({ left: -octave(), behavior: 'smooth' })}>‹</button>
             <button type="button" className="pa-edge pa-edge-right" aria-label="Upper keyboard: higher keys" onClick={() => scroller2.current?.scrollBy({ left: octave(), behavior: 'smooth' })}>›</button>

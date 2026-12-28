@@ -37,6 +37,13 @@ test('the activity chart is drawn with reduced motion on', async ({ page }) => {
   await expect.poll(() => page.locator('.usage-chart rect:not(.hit)').evaluateAll((bars) => bars.filter((bar) => bar.getBoundingClientRect().height > 1).length)).toBeGreaterThan(5);
 });
 
+test('ripples stay in the water', async ({ page }) => {
+  await open(page, pages.floodgate);
+  // the wave's lowest point is at 385; a ring grows to 1.25 times its size
+  const tops = await page.locator('.pipeline .ripple').evaluateAll((rings) => rings.map((ring) => ring.cy.baseVal.value - ring.ry.baseVal.value * 1.25));
+  for (const top of tops) expect(top).toBeGreaterThan(385);
+});
+
 // what the pipeline shows must be what happened
 for (const state of states.filter((s) => s.result)) {
   test(`${state.name} tells the truth`, async ({ page }) => {

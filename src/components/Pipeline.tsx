@@ -92,9 +92,9 @@ export function Diagram({ stages, notes = [], limit }: { stages?: Stage[]; notes
         <path className="node" d={vessel} />
         <g clipPath="url(#vessel)">
           <path className="water" d={wave} />
-          {/* rings spread where the data lands, in time with the pipes */}
-          <ellipse className="ripple" cx="200" cy="392" rx="70" ry="12" />
-          <ellipse className="ripple is-late" cx="200" cy="392" rx="70" ry="12" />
+          {/* rings spread where the data lands, in time with the pipes; even full size they stay under the waves */}
+          <ellipse className="ripple" cx="200" cy="400" rx="70" ry="9" />
+          <ellipse className="ripple is-late" cx="200" cy="400" rx="70" ry="9" />
         </g>
         <text className="store" x="200" y="422">BigQuery</text>
         <path className="rim" d={vessel} />
