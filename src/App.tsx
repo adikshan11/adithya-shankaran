@@ -1,6 +1,7 @@
 import Footer from './components/Footer';
 import Experience from './components/Experience';
 import AiUsage from './components/AiUsage';
+import Contact from './components/Contact';
 import Navigation from './components/Navigation';
 import PianoKeys from './components/PianoKeys';
 import PianoRoom from './components/PianoRoom';
@@ -39,7 +40,6 @@ export default function App({ path = '/' }: { path?: Route }) {
               ))}
             </h1>
           </div>
-          <Pipeline />
           <div className="hero-body">
           {profile.intro.map((paragraph, index) => (
             <p key={paragraph} className={`relative leading-relaxed text-muted ${index === 0 ? 'mt-4 text-lg' : 'mt-3'}`}>
@@ -55,6 +55,7 @@ export default function App({ path = '/' }: { path?: Route }) {
           </div>
           <StatusBoard />
           </div>
+          <Pipeline />
         </section>
 
         <Experience />
@@ -63,25 +64,7 @@ export default function App({ path = '/' }: { path?: Route }) {
         <Toolkit />
         <PianoRoom />
 
-        <section id="contact" aria-labelledby="contact-heading" className="py-8">
-          <SectionHeading id="contact-heading" mark="meet" title="Let’s connect" />
-          <p className="mt-3 text-muted">Open to data engineering and data platform roles: on-site, hybrid or remote. Email reaches me fastest.</p>
-          <ul className="mt-6 flex flex-wrap gap-3">
-            {profile.socials.map((social) => (
-              <li key={social.label}>
-                <a
-                  href={social.href}
-                  target={social.href.startsWith('http') ? '_blank' : undefined}
-                  rel={social.href.startsWith('http') ? 'noopener noreferrer' : undefined}
-                  className="pill"
-                >
-                  <span className="font-semibold">{social.label}</span>
-                  <span className="text-muted">{social.handle}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
+        <Contact />
           </>
         )}
       </main>

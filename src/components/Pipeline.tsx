@@ -1,3 +1,4 @@
+import { GateIcon } from './Icons';
 import { useEffect, useState } from 'react';
 
 /* The work in one picture: order, shop and support systems flow through Dataproc, a quality check and BigQuery into
@@ -123,6 +124,9 @@ export default function Pipeline({ lab = false }: { lab?: boolean }) {
           <path className="node" d={vessel} />
           <g clipPath="url(#vessel)">
             <path className="water" d={wave} />
+            {/* rings spread where the data lands, in time with the pipes */}
+            <ellipse className="ripple" cx="200" cy="392" rx="70" ry="12" />
+            <ellipse className="ripple is-late" cx="200" cy="392" rx="70" ry="12" />
           </g>
           <text className="store" x="200" y="422">BigQuery</text>
           <path className="rim" d={vessel} />
@@ -157,11 +161,7 @@ export default function Pipeline({ lab = false }: { lab?: boolean }) {
         </div>
       ) : (
         <a className="lab-open" href="/floodgate" aria-label="Open the floodgate" title="Open the floodgate">
-          {/* a sluice gate half raised over water, filled like the BigQuery store */}
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path className="gate-water" d="M3 18c1.5-1.4 3-1.4 4.500 0s3 1.400 4.500 0 3-1.400 4.500 0 3 1.400 4.500 0V21H3z" />
-            <path d="M5 15V3M19 15V3M5 5h14M8 5v5.500c0 .8.700 1.500 1.500 1.500h5c.8 0 1.500-.7 1.500-1.500V5M3 18c1.500-1.4 3-1.4 4.500 0s3 1.400 4.500 0 3-1.400 4.500 0 3 1.400 4.500 0" />
-          </svg>
+          <GateIcon />
         </a>
       )}
     </div>

@@ -73,3 +73,37 @@ export function MenuIcon({ open, className }: IconProps & { open: boolean }) {
     </svg>
   );
 }
+
+/* Line icons drawn for this site, one weight. A sluice gate half raised over water. */
+export function GateIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className={className ? `line-icon ${className}` : 'line-icon'}>
+      <path className="gate-water" d="M3 18c1.5-1.4 3-1.4 4.5 0s3 1.4 4.5 0 3-1.4 4.5 0 3 1.4 4.5 0V21H3z" />
+      <path d="M5 15V3M19 15V3M5 5h14M8 5v5.5c0 .8.7 1.5 1.5 1.5h5c.8 0 1.5-.7 1.5-1.5V5M3 18c1.5-1.4 3-1.4 4.5 0s3 1.4 4.5 0 3-1.4 4.5 0 3 1.4 4.5 0" />
+    </svg>
+  );
+}
+
+export function PinIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="line-icon">
+      <path d="M12 21c-4.5-4.6-7-8-7-11.2a7 7 0 0 1 14 0c0 3.2-2.500 6.600-7 11.200ZM12 8a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z" />
+    </svg>
+  );
+}
+
+export function OutIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="line-icon">
+      <path d="M7 17 17 7M8.500 7H17v8.500" />
+    </svg>
+  );
+}
+
+export function UpIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="line-icon">
+      <path d="M12 19V5M6 11l6-6 6 6" />
+    </svg>
+  );
+}

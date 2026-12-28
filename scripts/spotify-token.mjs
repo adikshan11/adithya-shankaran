@@ -44,5 +44,6 @@ server.listen(8888, '127.0.0.1', () => {
   const url = new URL('https://accounts.spotify.com/authorize');
   url.search = new URLSearchParams({ client_id: id, response_type: 'code', redirect_uri: redirect, scope }).toString();
   console.log('Opening Spotify; click Agree.');
-  execSync(`start "" "${url}"`, { shell: 'cmd.exe' });
+  if (process.platform === 'win32') execSync(`start "" "${url}"`, { shell: 'cmd.exe' });
+  else execSync(`${process.platform === 'darwin' ? 'open' : 'xdg-open'} "${url}"`);
 });

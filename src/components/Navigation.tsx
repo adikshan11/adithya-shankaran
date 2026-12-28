@@ -20,7 +20,7 @@ export default function Navigation({ path }: { path: string }) {
           <a href="/floodgate" aria-current={path === '/floodgate' ? 'page' : undefined} className={`${link} ${current}`}>Floodgate</a>
           <a href={home ? '#principles' : '/#principles'} className={`${link} hidden md:block`}>How I build</a>
           <a href={home ? '#contact' : '/#contact'} className={`${link} hidden md:block`}>Let’s connect</a>
-          <a href="/Adithya_Shankaran_Resume.pdf" className={`${link} hidden sm:block`}>Resume</a>
+          <a href="/Adithya_Shankaran_Resume.pdf" className={link}>Resume</a>
           <ThemeToggle />
         </div>
       </div>

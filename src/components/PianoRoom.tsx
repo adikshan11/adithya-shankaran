@@ -10,6 +10,7 @@ import type { CSSProperties } from 'react';
 const STRIPS = 1;
 import { pianoStore } from '../piano/store';
 import SectionHeading from './SectionHeading';
+import Stave from './Stave';
 
 // The instrument is its own download, fetched only once someone reaches for the Play button (pointer or focus), so a
 // visitor who never plays it never pays for it. The curtain's loader covers any wait on the first open.
@@ -82,11 +83,12 @@ export default function PianoRoom() {
   return (
     <section id="piano" aria-labelledby="piano-heading" className="py-8">
       <SectionHeading id="piano-heading" mark="keys" title="Off the clock" />
-      <div className="card mt-8 flex flex-wrap items-center gap-6 p-6">
+      <Stave />
+      <div className="card mt-4 flex flex-wrap items-center gap-6 p-6">
         <span className="grade" aria-hidden="true">8</span>
-        <div className="min-w-0 flex-1 basis-64">
-          <p className="font-semibold text-ink">Grade 8 in Electronic Keyboard, Trinity Guildhall (Trinity College London)</p>
-          <p className="mt-1 text-sm text-muted">Earned while learning piano as a child.</p>
+        <div className="min-w-0 flex-1 basis-44">
+          <p className="font-semibold text-ink">Rock and western classical musician</p>
+          <p className="mt-1 text-sm text-muted">Grade 8 in Electronic Keyboard, Trinity Guildhall (Trinity College London), earned while learning piano as a child.</p>
         </div>
         <button
           ref={trigger}

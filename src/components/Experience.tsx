@@ -1,9 +1,14 @@
+import { useState } from 'react';
 import { experience, tenure } from '../content';
 import { XebiaMark } from './Icons';
 import Fresh from './Fresh';
 import SectionHeading from './SectionHeading';
 
+const SHOWN = 3;
+
 export default function Experience() {
+  const [open, setOpen] = useState<string[]>([]);
+
   return (
     <section id="experience" aria-labelledby="experience-heading" className="pt-14 pb-8">
       <SectionHeading id="experience-heading" mark="orbit" title="Experience" />
@@ -29,13 +34,23 @@ export default function Experience() {
                   {role.stack.map((item) => <li key={item} className="chip">{item}</li>)}
                 </ul>
               </div>
-              <ul className="points">
+              <ul className={open.includes(role.title) ? 'points is-open' : 'points'}>
                 {role.points.map((point) => (
                   <li key={point.topic}>
                     <strong className="font-semibold text-ink">{point.topic}</strong>: {point.text}
                   </li>
                 ))}
               </ul>
+              {role.points.length > SHOWN && (
+                <button
+                  type="button"
+                  className="pill points-more"
+                  aria-expanded={open.includes(role.title)}
+                  onClick={() => setOpen((all) => (all.includes(role.title) ? all.filter((title) => title !== role.title) : [...all, role.title]))}
+                >
+                  {open.includes(role.title) ? 'Show less' : `Show all ${role.points.length}`}
+                </button>
+              )}
             </li>
           ))}
         </ol>
