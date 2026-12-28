@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { CSSProperties } from 'react';
 import SectionHeading from './SectionHeading';
+import TokenChart from './TokenChart';
 import usage from '../ai-usage.json';
 
 /* A day grid of AI tool activity. Claude and Codex are shaded by tokens; the other tools by how much they were used. */
@@ -86,6 +87,7 @@ export default function AiUsage() {
           <span className="usage-scale" aria-hidden="true">Less <i className="is-0" /><i className="is-1" /><i className="is-2" /><i className="is-3" /><i className="is-4" /> More <i className="is-blank" /> Not recorded</span>
         </div>
       </div>
+      <TokenChart />
     </section>
   );
 }
