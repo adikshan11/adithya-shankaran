@@ -37,7 +37,7 @@ type Props = { track: Track | null; open: boolean; sounding: boolean; onToggle: 
 export default function SpotifyNote({ track, open, sounding, onToggle }: Props) {
   if (!track) return null;
   const title = track.title.replace(REMASTER, '');
-  const state = sounding ? '30s preview' : track.playing ? 'Playing now' : 'Last played';
+  const state = track.playing ? 'Listening' : 'Last played';
 
   return (
     <div className="spotify-box">
