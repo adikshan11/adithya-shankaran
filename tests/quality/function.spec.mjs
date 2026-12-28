@@ -210,3 +210,13 @@ test('the rules slider rests at the start and follows the drag', async ({ page }
     await expect.poll(() => page.locator('.rail').evaluate((rail) => rail.scrollLeft)).toBeLessThan(before - 50);
   }
 });
+
+test('a song with no preview offers no play button, only a link to it', async ({ page }) => {
+  const url = 'https://open.spotify.com/track/4EHZ571PqEo5hH4HSegSA3';
+  await page.route('**/api/now-playing', (route) => route.fulfill({ json: { playing: true, title: 'Dogs - Early Version', artist: 'Pink Floyd', url, progress: 79000, duration: 1072000 } }));
+  await open(page, pages.home);
+  await expect(page.locator('a.spotify-note')).toHaveAttribute('href', url);
+  await expect(page.locator('button.spotify-note')).toHaveCount(0);
+  await expect(page.locator('.spotify-note svg')).toHaveCount(0);
+  await expect(page.locator('.spotify-progress')).toBeVisible();
+});

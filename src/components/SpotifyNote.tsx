@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { AppleMusicIcon, SpotifyIcon } from './Icons';
 import type { Track } from '../useNowPlaying';
 
@@ -33,11 +33,25 @@ function Progress({ track }: { track: Track }) {
 
 type Props = { track: Track | null; open: boolean; sounding: boolean; onToggle: () => void };
 
-/* The track on my Spotify. A click plays its preview here and shows where else to hear it. */
+/* The track on my Spotify. A click plays its preview here and shows where else to hear it. Apple has no preview of some
+   versions: then there is nothing to play, and the card is a link to the song on Spotify. */
 export default function SpotifyNote({ track, open, sounding, onToggle }: Props) {
   if (!track) return null;
   const title = track.title.replace(REMASTER, '');
   const state = track.playing ? 'Listening' : 'Last played';
+  const art = (glyph?: ReactNode) => (
+    <span className="spotify-art">
+      {track.image && <img key={track.image} src={track.image} alt="" width={64} height={64} onError={(event) => (event.currentTarget.style.display = 'none')} />}
+      {glyph && <svg viewBox="0 0 24 24" aria-hidden="true">{glyph}</svg>}
+    </span>
+  );
+  const words = (hidden?: string) => (
+    <span>
+      <span className="spotify-title">{title}</span>{' '}
+      <span className="spotify-by">{state} · {track.artist}</span>
+      {hidden && <span className="sr-only">{hidden}</span>}
+    </span>
+  );
 
   return (
     <div className="spotify-box">
@@ -47,18 +61,18 @@ export default function SpotifyNote({ track, open, sounding, onToggle }: Props) 
         )}
         <a href={track.url} target="_blank" rel="noreferrer" aria-label="Open in Spotify" title="Spotify"><SpotifyIcon /></a>
       </div>
-      <button type="button" className="spotify-note" onClick={onToggle} aria-expanded={open}>
-        <span className="spotify-art">
-          {track.image && <img key={track.image} src={track.image} alt="" width={64} height={64} onError={(event) => (event.currentTarget.style.display = 'none')} />}
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d={sounding ? 'M7 5h3.5v14H7zM13.5 5H17v14h-3.5z' : 'M8 5.5v13l11-6.5z'} /></svg>
-        </span>
-        <span>
-          <span className="spotify-title">{title}</span>{' '}
-          <span className="spotify-by">{state} · {track.artist}</span>
-          <span className="sr-only">, {open ? 'close' : 'play'} preview</span>
-        </span>
-      </button>
-      {open && track.playing && <Progress track={track} />}
+      {track.preview ? (
+        <button type="button" className="spotify-note" onClick={onToggle} aria-expanded={open}>
+          {art(<path d={sounding ? 'M7 5h3.5v14H7zM13.5 5H17v14h-3.5z' : 'M8 5.5v13l11-6.5z'} />)}
+          {words(`, ${open ? 'close' : 'play'} preview`)}
+        </button>
+      ) : (
+        <a className="spotify-note" href={track.url} target="_blank" rel="noreferrer">
+          {art()}
+          {words()}
+        </a>
+      )}
+      {(open || !track.preview) && track.playing && <Progress track={track} />}
     </div>
   );
 }

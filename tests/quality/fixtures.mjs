@@ -6,7 +6,7 @@ export const pages = { home: '/', floodgate: '/floodgate/', activity: '/activity
 export const widths = [320, 390, 768, 1440];
 
 // a fixed answer in place of the live Spotify account
-const track = { playing: false, title: 'Trains', artist: 'Porcupine Tree', url: 'https://open.spotify.com/track/4EHZ571PqEo5hH4HSegSA3' };
+const track = { playing: false, title: 'Trains', artist: 'Porcupine Tree', url: 'https://open.spotify.com/track/4EHZ571PqEo5hH4HSegSA3', preview: 'https://example.invalid/preview.m4a' };
 
 /* Deliberate faults for the self-test (QUALITY_DEFECT=name): each one must make some check fail. */
 const defects = {
