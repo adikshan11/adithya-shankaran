@@ -23,7 +23,7 @@
   --font-display: "Unbounded", "Onest", ui-sans-serif, sans-serif;
   --color-accent: #0a6670;
   --color-accent-soft: #d5e9e6;
-  --color-corona: #b85a08;
+  --color-corona: #964805;
   --color-ink: #0d262c;
   --color-muted: #47626a;
   --color-line: #cddcd9;
@@ -432,7 +432,7 @@
 
   /* The player: the track, with where else to hear it in the top corner. */
   .spotify-box { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.625rem; width: min(100%, 24rem); padding: 0.875rem; border: 1px solid var(--color-line); border-radius: 1.75rem; corner-shape: squircle; }
-  .spotify-note { display: flex; align-items: center; gap: 0.875rem; min-width: 0; padding-right: 4.25rem; text-align: left; cursor: pointer; }
+  .spotify-note { display: flex; align-items: center; gap: 0.875rem; min-width: 0; margin-right: 4.25rem; text-align: left; cursor: pointer; }
   .spotify-art { position: relative; flex: none; display: grid; place-items: center; width: 4rem; height: 4rem; overflow: hidden; border-radius: 34%; corner-shape: squircle; background: var(--color-accent); scale: calc(1 + var(--beat, 0) * 0.1); }
   .spotify-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .spotify-art:has(img)::after { content: ''; position: absolute; inset: 0; background: rgb(0 0 0 / 0.28); }
@@ -452,7 +452,7 @@
   .spotify-actions > *:hover { color: var(--color-corona); transform: translateY(-2px); }
   .spotify-actions svg { width: 1.25rem; height: 1.25rem; }
 
-  @media (max-width: 599px) { .spotify-actions { position: static; justify-self: end; margin: -0.625rem -0.5rem -0.75rem 0; } .spotify-note { padding-right: 0; } }
+  @media (max-width: 599px) { .spotify-actions { position: static; justify-self: end; margin: -0.625rem -0.5rem -0.75rem 0; } .spotify-note { margin-right: 0; } }
 
   /* The keys. A slot is one white key and the black key that follows it. */
   .kb { display: flex; gap: 3px; height: clamp(9rem, 13vw, 11rem); padding-top: 0.5rem; border-top: 2px solid var(--color-accent); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
@@ -469,6 +469,8 @@
   .kb button:focus-visible { outline: 3px solid var(--color-corona); outline-offset: -3px; }
   /* Phones: one octave and a C, wide enough for a finger. Tablets: two. */
   @media (max-width: 899px) { .kb-slot:nth-child(-n+7) { display: none; } }
+  /* 24px at least under a finger on the narrowest phones */
+  @media (max-width: 359px) { .kb-black { width: 24px; right: -13.5px; } }
   @media (max-width: 599px) { .kb-slot:nth-child(n+16) { display: none; } .kb-slot:nth-child(15) .kb-black { display: none; } }
   .kb-foot { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 1rem; font-size: 0.875rem; color: var(--color-muted); }
   .kb-foot .pill { gap: 0.625rem; color: var(--color-ink); }
@@ -694,7 +696,6 @@
   }
   .pipe-flow,
   .limit,
-  .usage-chart rect,
   .ripple { display: none; }
 
   .stave-lines svg,
@@ -704,6 +705,7 @@
   .liquid-water,
   .eclipse-cut,
   .eclipse-corona,
+  .usage-chart rect,
   .animate-pulse {
     animation: none !important;
   }

@@ -47,14 +47,15 @@ export default function SpotifyNote({ track, open, sounding, onToggle }: Props) 
         )}
         <a href={track.url} target="_blank" rel="noreferrer" aria-label="Open in Spotify" title="Spotify"><SpotifyIcon /></a>
       </div>
-      <button type="button" className="spotify-note" onClick={onToggle} aria-expanded={open} aria-label={`${open ? 'Close' : 'Play'} ${title} by ${track.artist}`}>
+      <button type="button" className="spotify-note" onClick={onToggle} aria-expanded={open}>
         <span className="spotify-art">
           {track.image && <img key={track.image} src={track.image} alt="" width={64} height={64} onError={(event) => (event.currentTarget.style.display = 'none')} />}
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d={sounding ? 'M7 5h3.5v14H7zM13.5 5H17v14h-3.5z' : 'M8 5.5v13l11-6.5z'} /></svg>
         </span>
         <span>
-          <span className="spotify-title">{title}</span>
+          <span className="spotify-title">{title}</span>{' '}
           <span className="spotify-by">{state} · {track.artist}</span>
+          <span className="sr-only">, {open ? 'close' : 'play'} preview</span>
         </span>
       </button>
       {open && track.playing && <Progress track={track} />}

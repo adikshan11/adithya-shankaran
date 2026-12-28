@@ -29,6 +29,9 @@ jobs:
         run: npm test
       - name: Build
         run: npm run build
+      # layout, behaviour and accessibility; screenshot baselines exist only for macOS, so that spec skips here
+      - name: Site quality checks
+        run: npx playwright test
       - name: Browser checks (headless Chrome)
         env:
           CI: 'true'
@@ -41,7 +44,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: piano-screenshots
-          path: tests/e2e/out
+          path: |
+            tests/e2e/out
+            tests/quality/out
           retention-days: 7
 
   deploy:

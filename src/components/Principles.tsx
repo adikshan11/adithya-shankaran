@@ -24,6 +24,9 @@ export default function Principles() {
       <div
         ref={rail}
         className="rail"
+        role="group"
+        aria-label="How I build"
+        tabIndex={0}
         onScroll={() => {
           slider.current!.value = String(room() ? Math.round((rail.current!.scrollLeft / room()) * 100) : 0);
         }}

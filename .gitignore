@@ -8,3 +8,4 @@ coverage/
 .env*
 
 tests/e2e/out/
+tests/quality/out/

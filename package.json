@@ -8,13 +8,18 @@
     "build": "tsc --noEmit && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs",
     "preview": "vite preview",
     "test": "vitest run",
-    "audit:audio": "node scripts/audio-audit.mjs"
+    "audit:audio": "node scripts/audio-audit.mjs",
+    "check": "npm test && npm run build && playwright test",
+    "check:visual:update": "npm run build && UPDATING=1 playwright test visual --update-snapshots=changed",
+    "check:selftest": "npm run build && node tests/quality/selftest.mjs"
   },
   "dependencies": {
     "react": "19.3.0",
     "react-dom": "19.3.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.1",
     "@tailwindcss/vite": "4.3.3",
     "@testing-library/react": "16.3.3",
     "@types/react": "19.3.0",
