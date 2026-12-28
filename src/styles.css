@@ -368,7 +368,8 @@
   .stave-lines { justify-self: stretch; overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
   .stave-lines svg { display: block; max-width: none; fill: none; stroke: var(--color-accent); stroke-width: 1.5; opacity: 0.7; animation: stave 6s linear infinite; }
   /* Playing: each line swells a beat after the one above it. A note moves exactly as far as the crest it sits on. */
-  .stave.is-playing svg .stave-line { transform-box: fill-box; transform-origin: center; vector-effect: non-scaling-stroke; animation: swell 0.9s ease-in-out infinite alternate; }
+  .stave-line { transform-box: fill-box; transform-origin: center; vector-effect: non-scaling-stroke; }
+  .stave.is-playing svg .stave-line { animation: swell 0.9s ease-in-out infinite alternate; }
   .stave-line:nth-of-type(2) { animation-delay: -0.15s !important; }
   .stave-line:nth-of-type(3) { animation-delay: -0.3s !important; }
   .stave-line:nth-of-type(4) { animation-delay: -0.45s !important; }
@@ -376,10 +377,11 @@
   .stave.is-playing .note-ride { animation: ride-high 0.9s -0.15s ease-in-out infinite alternate; }
   .stave.is-playing .stave-note:nth-of-type(even) .note-ride { animation: ride-low 0.9s -0.45s ease-in-out infinite alternate; }
   /* No box: the lines part around the track, like water around a stone. */
-  .spotify-note { display: flex; align-items: center; gap: 0.875rem; max-width: min(100%, 24rem); min-width: 0; text-align: left; cursor: pointer; animation: bob 6s ease-in-out infinite; }
+  .spotify-note { position: relative; z-index: 1; display: flex; align-items: center; gap: 0.875rem; max-width: min(100%, 24rem); min-width: 0; text-align: left; cursor: pointer; animation: bob 6s ease-in-out infinite; }
   .spotify-art { position: relative; flex: none; display: grid; place-items: center; width: 3.5rem; height: 3.5rem; overflow: hidden; border-radius: 34%; corner-shape: squircle; background: var(--color-accent); }
   .spotify-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .spotify-art:has(img)::after { content: ''; position: absolute; inset: 0; background: rgb(0 0 0 / 0.28); }
+  .spotify-art { scale: calc(1 + var(--beat, 0) * 0.14); }
   .spotify-art svg { position: relative; z-index: 1; width: 1.5rem; height: 1.5rem; fill: #fff; filter: drop-shadow(0 1px 3px rgb(0 0 0 / 0.6)); transition: transform 200ms; }
   .spotify-note:hover svg { transform: scale(1.25); }
   .spotify-note > span:last-child { display: grid; min-width: 0; line-height: 1.35; }
@@ -387,9 +389,16 @@
   .spotify-title { font-family: var(--font-display); font-size: 1rem; font-weight: 600; }
   .spotify-note:hover .spotify-title { color: var(--color-accent); }
   .spotify-by { font-size: 13px; color: var(--color-muted); }
-  @media (min-width: 900px) { .stave:has(.spotify-note, .spotify-player) .stave-lines { mask-image: linear-gradient(90deg, transparent, #000 8%, #000 28%, transparent 36%, transparent 64%, #000 72%, #000 92%, transparent); } }
+  @media (min-width: 900px) { .stave:has(.spotify-note) .stave-lines { mask-image: linear-gradient(90deg, transparent, #000 8%, #000 28%, transparent 36%, transparent 64%, #000 72%, #000 92%, transparent); } }
   @media (max-width: 899px) { .stave > :not(.stave-lines) { grid-area: 2 / 1; margin-top: 0.75rem; } }
-  .spotify-player { position: relative; display: block; width: min(100%, 24rem); border: 0; border-radius: 0.75rem; }
+  /* Opened: your place in the song as a line of water, and where to take it. */
+  .stave > .spotify-panel { grid-area: 2 / 1; display: grid; justify-items: center; gap: 0.75rem; width: min(100% - 2rem, 30rem); margin-top: 0.75rem; }
+  @media (max-width: 899px) { .stave > .spotify-panel { grid-area: 3 / 1; } }
+  .spotify-progress { display: flex; align-items: center; gap: 0.75rem; width: 100%; font-size: 13px; color: var(--color-muted); font-variant-numeric: tabular-nums; }
+  .spotify-progress svg { flex: 1; min-width: 0; height: 10px; fill: none; stroke: var(--color-accent); stroke-width: 2; stroke-linecap: round; }
+  .spotify-progress .is-rest { opacity: 0.25; }
+  .spotify-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
+  .spotify-actions .pill { gap: 0.375rem; padding-inline: 0.875rem; font-size: 0.875rem; }
   .stave-note { fill: var(--color-corona); stroke: var(--color-corona); stroke-width: 2; }
   .pipeline .store { font-family: var(--font-display); font-size: 25px; }
   .pipeline g { transition: opacity 300ms; }

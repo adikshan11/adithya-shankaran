@@ -1,4 +1,6 @@
+import { useRef, useState } from 'react';
 import { useNowPlaying } from '../useNowPlaying';
+import { useSound } from '../useSound';
 import SpotifyNote from './SpotifyNote';
 
 /* A music stave that moves like water: five lines carry the notes along, the way the pipes above carry data. */
@@ -10,9 +12,19 @@ const notes = [{ x: 60, y: 30 - 8 }, { x: 180, y: 54 + 8 }];
 
 export default function Stave() {
   const track = useNowPlaying();
+  const stave = useRef<HTMLDivElement>(null);
+  const { sounding, play, stop } = useSound(track?.preview, stave);
+  const [opened, setOpened] = useState('');
+  const open = !!track && opened === track.url;
+  const toggle = () => {
+    if (!track) return;
+    setOpened(open ? '' : track.url);
+    if (open) stop();
+    else play();
+  };
   return (
     // while a song plays the lines swell like an equaliser and the notes ride them
-    <div className={track?.playing ? 'stave is-playing' : 'stave'}>
+    <div ref={stave} className={sounding ? 'stave is-sounding' : track?.playing ? 'stave is-playing' : 'stave'}>
       <div className="stave-lines" aria-hidden="true">
       <svg width={WIDTH} height="88" viewBox={`0 0 ${WIDTH} 88`}>
         {[18, 30, 42, 54, 66].map((y) => <path key={y} className="stave-line" d={line(y)} />)}
@@ -27,7 +39,7 @@ export default function Stave() {
         )))}
       </svg>
       </div>
-      <SpotifyNote track={track} />
+      <SpotifyNote track={track} open={open} sounding={sounding} onToggle={toggle} />
     </div>
   );
 }
