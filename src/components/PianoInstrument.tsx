@@ -618,7 +618,7 @@ function PianoInstrument({ onReady }: { onReady?: () => void }) {
     window.addEventListener('pa-curtain-go', curtainGo);
     void arranger.loadFirst('salamander', 3).then(ready);
     arranger.chime();
-    const greeting = 'Concert Grand ready. Tap the screen to choose sounds, styles and songs.';
+    const greeting = `${arranger.sound.name} ready. Tap the screen to choose sounds, styles and songs.`;
     setMessage(greeting);
     const centre = setTimeout(() => {
       const element = scroller.current;
@@ -915,6 +915,11 @@ function PianoInstrument({ onReady }: { onReady?: () => void }) {
   }, [arranger]);
 
   const say = (text: string) => setMessage(text);
+
+  // A "ready" line names the sound, so it follows the sound that is chosen.
+  useEffect(() => {
+    setMessage((current) => (/^[^.]{1,40} ready\./.test(current) && !current.startsWith(`${arranger.sound.name} ready.`) ? `${arranger.sound.name} ready.` : current));
+  }, [arranger.sound.name]);
 
   // Rec: records the output (keyboard, style and song) and the notes played; press again to stop and keep the take.
   // left: the page was hidden mid-take (another app, the lock screen). The take stops and is saved there and then,
@@ -1533,7 +1538,7 @@ function PianoInstrument({ onReady }: { onReady?: () => void }) {
             <button type="button" className="pa-sheet-toggle" aria-expanded={showSheet} aria-controls="pa-sheet-body" onClick={() => setShowSheet((value) => !value)}>
               <span className="pa-sheet-chevron" aria-hidden="true">▸</span>
               Sheet music
-              <span className="pa-sheet-hint">{songScore ? arranger.song?.title : take.current.notes.length ? `${take.current.notes.length} notes written` : 'writes what you play'}</span>
+              <span className="pa-sheet-hint">{songScore ? arranger.song?.title : take.current.notes.length ? `${take.current.notes.length} ${take.current.notes.length === 1 ? 'note' : 'notes'} written` : 'writes what you play'}</span>
             </button>
             {!songScore && (
               <>

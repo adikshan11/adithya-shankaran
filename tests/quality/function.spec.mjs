@@ -132,3 +132,14 @@ test('the first note on the small keyboard is the piano, without a wait', async 
   expect(first.ms).toBeLessThan(300);
   console.log(`first note after ${Math.round(first.ms)} ms`);
 });
+
+test('the full piano’s status line names the chosen sound, and one note reads as one note', async ({ page }) => {
+  await open(page, '/?piano=1');
+  await page.locator('[aria-controls="piano-stage"]').click();
+  const line = page.locator('.pa-message').first();
+  await expect(line).toContainText('Grand Piano ready.', { timeout: 15000 });
+  await page.getByRole('button', { name: 'Strings', exact: true }).first().click();
+  await expect(line).toHaveText('String Ensemble ready.', { timeout: 15000 });
+  await page.keyboard.press('z');
+  await expect(page.locator('.pa-sheet-hint').first()).toHaveText('1 note written');
+});
