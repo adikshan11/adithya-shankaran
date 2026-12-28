@@ -1,6 +1,9 @@
 import { execSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import { createInterface } from 'node:readline/promises';
+import { cpSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 const redirect = 'http://127.0.0.1:8888/callback';
 const scope = 'user-read-currently-playing user-read-recently-played';
@@ -32,11 +35,16 @@ const server = createServer(async (request, response) => {
     try {
       execSync(`npx --yes vercel@latest env rm ${name} production --yes`, { stdio: 'ignore' });
     } catch {}
-    execSync(`npx --yes vercel@latest env add ${name} production`, { input: value, stdio: ['pipe', 'ignore', 'inherit'] });
+    execSync(`npx --yes vercel@latest env add ${name} production --sensitive --yes`, { input: value, stdio: ['pipe', 'ignore', 'inherit'] });
     console.log(`Saved ${name} to Vercel`);
   }
   console.log('Redeploying...');
-  execSync('npx --yes vercel@latest deploy --prod --yes', { stdio: ['ignore', 'ignore', 'inherit'] });
+  // Deploy the committed code only, so nothing half-finished in this folder goes live.
+  const copy = mkdtempSync(join(tmpdir(), 'site-'));
+  execSync(`git archive HEAD | tar -x -C "${copy}"`);
+  cpSync('.vercel/project.json', join(copy, '.vercel', 'project.json'));
+  execSync('npx --yes vercel@latest deploy --prod --yes', { cwd: copy, stdio: ['ignore', 'ignore', 'inherit'] });
+  rmSync(copy, { recursive: true, force: true });
   console.log('Done. Check https://adithyashankaran.vercel.app/api/now-playing');
 });
 
