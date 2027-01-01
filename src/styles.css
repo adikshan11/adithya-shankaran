@@ -745,6 +745,9 @@
 @media (min-width: 640px) {
   .site-header { top: calc(1rem + env(safe-area-inset-top)); }
 }
+/* Safari drops the header's text while the page is pulled down to reload, leaving an empty glass bar.
+   Giving the contents their own layers keeps them painted over the blur. */
+.site-header .glass > * { transform: translateZ(0); }
 
 /* While the piano stage is open, the root behind the phone's floating browser bars is the stage's dark colour,
    not the light page colour (it showed as a white strip under Safari's bottom bar). */
